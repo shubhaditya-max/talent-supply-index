@@ -1,0 +1,28 @@
+# Talent Supply Index — P(Hire) Prediction Model
+
+A working demo built for GoodSpace: predicts the probability of successfully filling a role
+given its salary budget, city, and function — before the role is ever posted.
+
+## How it works
+
+`P(Hire) = 0.40 × Supply Score + 0.40 × Salary Score + 0.20 × Demand Score`
+
+- **Supply Score** — matching candidate pool vs. the historical minimum needed to fill the role
+- **Salary Score** — where the offered budget sits relative to market floor/median pay
+- **Demand Score** — how much active competition exists for the same role + city
+
+## Validation
+
+Backtested against 5 real hiring outcomes using public salary and job-posting data
+(Glassdoor, AmbitionBox, Naukri, Scaler/upGrad — 2025), achieving 5/5 directional accuracy.
+See the accompanying `TSI_Backtest_Extended.xlsx` for the full breakdown, including 10
+additional simulated scenarios that stress-test the formula across a wider input range
+(clearly labeled as not outcome-verified).
+
+## Live demo
+
+Open `index.html` directly, or visit the deployed link (see repo description / Vercel deployment).
+
+## Status
+
+Unsolicited product demo — built and pitched directly to GoodSpace.
