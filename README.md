@@ -1,6 +1,6 @@
 # Talent Supply Index — P(Hire) Prediction Model
 
-A working demo built for GoodSpace: predicts the probability of successfully filling a role
+A working demo built for TSI: predicts the probability of successfully filling a role
 given its salary budget, city, and function — before the role is ever posted.
 
 ## How it works
@@ -25,4 +25,4 @@ Open `index.html` directly, or visit the deployed link (see repo description / V
 
 ## Status
 
-Unsolicited product demo — built and pitched directly to GoodSpace.
+Unsolicited product demo — built and pitched directly to TSI.
