@@ -29,4 +29,5 @@ Unsolicited product demo — built and pitched directly to TSI.
 
 
 ## Interpretation and sharing limits
-This weighted score is a prototype heuristic, not a calibrated probability of hire. Five directional outcomes are too few to establish reliability; simulations are not independent validation. Before publishing the workbook, confirm sharing rights and inspect hidden sheets, comments, external links and metadata. The workbook has not been reviewed in this source-code pass.
+This weighted score is a prototype heuristic, not a calibrated probability of hire. Five directional outcomes are too few to establish reliability; simulations are not independent validation. Before publishing the workbook, confirm sharing rights and inspect hidden sheets, comments, external links and metadata. A structural workbook check found six visible sheets, no external workbook links, comments or macros, and no obvious credential/email strings. This does not verify ownership or accuracy of its underlying data.
+
