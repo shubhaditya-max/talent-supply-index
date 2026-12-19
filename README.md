@@ -1,33 +1,29 @@
-# Talent Supply Index — P(Hire) Prediction Model
+# Talent Supply Index — hiring feasibility prototype
 
-A working demo built for TSI: predicts the probability of successfully filling a role
-given its salary budget, city, and function — before the role is ever posted.
+A browser-based product prototype for exploring how salary budget, location and job function could affect the difficulty of filling a role. It combines supply, salary and demand inputs into a transparent weighted score.
 
-## How it works
+## Scoring approach
 
-`P(Hire) = 0.40 × Supply Score + 0.40 × Salary Score + 0.20 × Demand Score`
+`Score = 0.40 × Supply Score + 0.40 × Salary Score + 0.20 × Demand Score`
 
-- **Supply Score** — matching candidate pool vs. the historical minimum needed to fill the role
-- **Salary Score** — where the offered budget sits relative to market floor/median pay
-- **Demand Score** — how much active competition exists for the same role + city
+- Supply: candidate-pool assumptions relative to a hiring threshold.
+- Salary: offered budget relative to the assumed market range.
+- Demand: competing hiring activity for the role and location.
 
-## Validation
+The interface uses the label `P(Hire)`, but this is a heuristic score, **not a calibrated probability or a validated prediction of hiring success**. It should support exploration, not automate decisions about candidates.
 
-Backtested against 5 real hiring outcomes using public salary and job-posting data
-(Glassdoor, AmbitionBox, Naukri, Scaler/upGrad — 2025), achieving 5/5 directional accuracy.
-See the accompanying `TSI_Backtest_Extended.xlsx` for the full breakdown, including 10
-additional simulated scenarios that stress-test the formula across a wider input range
-(clearly labeled as not outcome-verified).
+## Evaluation material
 
-## Live demo
+`TSI_Backtest_Extended.xlsx` contains five reported historical examples and ten simulated scenarios. The examples are illustrative: a five-case directional match is not evidence of general accuracy, and simulated cases are not independent validation. The underlying outcome claims and source data were not independently verified during the publication review.
 
-Open `index.html` directly, or visit the deployed link (see repo description / Vercel deployment).
+Workbook inspection found six visible sheets and no workbook external links, comments or macros. The repository owner confirmed permission to publish the included material. This confirmation does not validate the dataset's accuracy or the model's predictive performance.
 
-## Status
+## Run the demo
 
-Unsolicited product demo — built and pitched directly to TSI.
+Open `index.html` in a browser. No backend credentials are required. Fonts or other external assets referenced by the page may require internet access.
 
+## Project scope
 
-## Interpretation and sharing limits
-This weighted score is a prototype heuristic, not a calibrated probability of hire. Five directional outcomes are too few to establish reliability; simulations are not independent validation. Before publishing the workbook, confirm sharing rights and inspect hidden sheets, comments, external links and metadata. A structural workbook check found six visible sheets, no external workbook links, comments or macros, and no obvious credential/email strings. This does not verify ownership or accuracy of its underlying data.
+Built as an unsolicited product demonstration for Talent Supply Index. This repository presents the prototype and its assumptions; it does not claim an endorsed partnership, production deployment, or measured hiring improvement.
 
+See PUBLICATION-REVIEW.md for the review scope and remaining limitations.
