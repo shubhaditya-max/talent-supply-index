@@ -4,10 +4,16 @@ import { serveStdio } from '@modelcontextprotocol/server/stdio';
 import * as z from 'zod/v4';
 import model from '../model.js';
 
-const { DATA, calculateScore, getBenchmark } = model;
+const { DATA, METADATA, calculateScore, getBenchmark } = model;
+
+const UPDATED_DATE = METADATA?.updated_at
+  ? METADATA.updated_at.slice(0, 10)
+  : 'unverified';
 
 const DISCLAIMER =
-  'Illustrative, unverified demo data. The score is a planning heuristic, not a hiring probability. Candidate pool does not affect the score.';
+  METADATA?.live_count > 0
+    ? `Salary bands sourced from ${METADATA.source} (refreshed ${UPDATED_DATE}; ${METADATA.live_count} live, ${METADATA.fallback_count} fallback). The score is a planning heuristic, not a hiring probability.`
+    : 'Illustrative, unverified demo data. The score is a planning heuristic, not a hiring probability. Candidate pool does not affect the score.';
 
 const ROLES = Object.keys(DATA);
 const CITIES = [
@@ -46,20 +52,21 @@ function makeErrorResult(message) {
 function createServer() {
   const server = new McpServer({
     name: 'talent-supply-index',
-    version: '0.2.0',
+    version: '0.3.0',
   });
 
   server.registerTool(
     'list_roles_and_cities',
     {
       description:
-        'List all supported roles and Indian cities in the illustrative, unverified Talent Supply Index demo dataset.',
+        'List all supported roles and Indian cities in the Talent Supply Index dataset along with benchmark freshness metadata.',
       annotations: {
         readOnlyHint: true,
       },
       outputSchema: z.object({
         roles: z.array(z.string()),
         cities: z.array(z.string()),
+        updated_at: z.string().nullable(),
         disclaimer: z.string(),
       }),
     },
@@ -67,6 +74,7 @@ function createServer() {
       return makeSuccessResult({
         roles: ROLES,
         cities: CITIES,
+        updated_at: METADATA?.updated_at ?? null,
         disclaimer: DISCLAIMER,
       });
     }
@@ -76,13 +84,13 @@ function createServer() {
     'score_hiring_feasibility',
     {
       description:
-        'Calculate an illustrative Hiring Feasibility Score (0 to 100) and salary band for a role, city, and budget in INR LPA using unverified demo data.',
+        'Calculate a Hiring Feasibility Score (0 to 100) and salary band for a role, city, and budget in INR LPA using refreshed Indian salary benchmarks.',
       annotations: {
         readOnlyHint: true,
       },
       inputSchema: z.object({
-        role: RoleSchema.describe('Role name from the illustrative dataset.'),
-        city: CitySchema.describe('Indian city name from the illustrative dataset.'),
+        role: RoleSchema.describe('Role name from the dataset.'),
+        city: CitySchema.describe('Indian city name from the dataset.'),
         budget_lpa: BudgetLpaSchema,
       }),
       outputSchema: z.object({
@@ -97,7 +105,9 @@ function createServer() {
           top: z.number(),
         }),
         max_score_for_city: z.number().int(),
-        illustrative_pool: z.number().int(),
+        data_status: z.string(),
+        source_url: z.string().nullable(),
+        updated_at: z.string().nullable(),
         disclaimer: z.string(),
       }),
     },
@@ -115,7 +125,9 @@ function createServer() {
           verdict: getVerdict(score),
           salary_band_lpa: { floor, midpoint, top },
           max_score_for_city: Math.round(benchmark.scoreCap * 100),
-          illustrative_pool: benchmark.pool,
+          data_status: benchmark.status ?? 'fallback',
+          source_url: benchmark.source_url ?? null,
+          updated_at: METADATA?.updated_at ?? null,
           disclaimer: DISCLAIMER,
         });
       } catch (err) {
@@ -128,24 +140,25 @@ function createServer() {
     'compare_cities',
     {
       description:
-        'Compare illustrative Hiring Feasibility Scores across all supported Indian cities for a role and budget in INR LPA using unverified demo data.',
+        'Compare Hiring Feasibility Scores across all supported Indian cities for a role and budget in INR LPA using refreshed Indian salary benchmarks.',
       annotations: {
         readOnlyHint: true,
       },
       inputSchema: z.object({
-        role: RoleSchema.describe('Role name from the illustrative dataset.'),
+        role: RoleSchema.describe('Role name from the dataset.'),
         budget_lpa: BudgetLpaSchema,
       }),
       outputSchema: z.object({
         role: z.string(),
         budget_lpa: z.number(),
+        updated_at: z.string().nullable(),
         results: z.array(
           z.object({
             city: z.string(),
             score: z.number().int(),
             verdict: VerdictSchema,
             salary_midpoint_lpa: z.number(),
-            illustrative_pool: z.number().int(),
+            data_status: z.string(),
           })
         ),
         disclaimer: z.string(),
@@ -163,7 +176,7 @@ function createServer() {
               score,
               verdict: getVerdict(score),
               salary_midpoint_lpa: benchmark.salary[1],
-              illustrative_pool: benchmark.pool,
+              data_status: benchmark.status ?? 'fallback',
             };
           })
           .sort((a, b) => b.score - a.score || a.city.localeCompare(b.city, 'en'));
@@ -171,6 +184,7 @@ function createServer() {
         return makeSuccessResult({
           role,
           budget_lpa,
+          updated_at: METADATA?.updated_at ?? null,
           results,
           disclaimer: DISCLAIMER,
         });

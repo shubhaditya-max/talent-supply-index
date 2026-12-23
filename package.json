@@ -1,13 +1,14 @@
 {
   "name": "talent-supply-index-mcp",
-  "version": "0.2.0",
-  "description": "Local stdio MCP server for the Talent Supply Index hiring feasibility demo with optional live Google Jobs lookup via SerpApi",
+  "version": "0.3.0",
+  "description": "Local stdio MCP server for Indian hiring feasibility scoring with refreshed salary benchmarks and optional live Google Jobs lookup",
   "mcpName": "io.github.shubhaditya-max/talent-supply-index",
   "bin": {
     "talent-supply-index-mcp": "mcp/server.mjs"
   },
   "files": [
     "mcp/",
+    "data/",
     "model.js"
   ],
   "engines": {
@@ -15,7 +16,8 @@
   },
   "license": "MIT",
   "scripts": {
-    "test": "node --test tests/model.test.cjs tests/server.test.mjs"
+    "test": "node --test tests/model.test.cjs tests/server.test.mjs",
+    "refresh-data": "node scripts/refresh-benchmarks.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/server": "2.6.0",

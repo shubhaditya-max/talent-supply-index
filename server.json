@@ -2,8 +2,8 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.shubhaditya-max/talent-supply-index",
   "title": "Talent Supply Index",
-  "description": "Illustrative hiring feasibility scores across 9 roles and 7 Indian cities, plus optional live Google Jobs lookup via SerpApi.",
-  "version": "0.2.0",
+  "description": "India hiring feasibility scores with refreshed salary benchmarks & optional live Google Jobs.",
+  "version": "0.3.0",
   "repository": {
     "url": "https://github.com/shubhaditya-max/talent-supply-index",
     "source": "github"
@@ -12,7 +12,7 @@
     {
       "registryType": "npm",
       "identifier": "talent-supply-index-mcp",
-      "version": "0.2.0",
+      "version": "0.3.0",
       "runtimeHint": "npx",
       "transport": {
         "type": "stdio"
