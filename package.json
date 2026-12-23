@@ -1,7 +1,7 @@
 {
   "name": "talent-supply-index-mcp",
-  "version": "0.1.0",
-  "description": "Local stdio MCP server for the illustrative Talent Supply Index hiring feasibility demo",
+  "version": "0.2.0",
+  "description": "Local stdio MCP server for the Talent Supply Index hiring feasibility demo with optional live Google Jobs lookup via SerpApi",
   "mcpName": "io.github.shubhaditya-max/talent-supply-index",
   "bin": {
     "talent-supply-index-mcp": "mcp/server.mjs"

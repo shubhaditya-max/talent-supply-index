@@ -15,7 +15,7 @@ let transport;
 before(async () => {
   client = new Client({
     name: 'talent-supply-index-test-client',
-    version: '0.1.0',
+    version: '0.2.0',
   });
   transport = new StdioClientTransport({
     command: process.execPath,
@@ -30,7 +30,7 @@ after(async () => {
   }
 });
 
-function parseToolResult(result) {
+function parseToolResult(result, expectDisclaimer = true) {
   assert.notEqual(result.isError, true, 'Expected a successful tool result');
   assert.ok(result.structuredContent, 'Expected structuredContent in tool result');
   assert.ok(Array.isArray(result.content) && result.content.length > 0, 'Expected content array');
@@ -38,7 +38,9 @@ function parseToolResult(result) {
   assert.ok(textBlock, 'Expected a text content block');
   const parsedText = JSON.parse(textBlock.text);
   assert.deepEqual(parsedText, result.structuredContent);
-  assert.equal(result.structuredContent.disclaimer, DISCLAIMER);
+  if (expectDisclaimer) {
+    assert.equal(result.structuredContent.disclaimer, DISCLAIMER);
+  }
   return result.structuredContent;
 }
 
@@ -57,18 +59,21 @@ async function assertToolError(name, args) {
   );
 }
 
-test('lists exactly three read-only tools', async () => {
+test('lists exactly four read-only tools', async () => {
   const { tools } = await client.listTools();
-  assert.equal(tools.length, 3);
+  assert.equal(tools.length, 4);
   const names = tools.map((t) => t.name).sort();
   assert.deepEqual(names, [
     'compare_cities',
+    'get_live_open_jobs',
     'list_roles_and_cities',
     'score_hiring_feasibility',
   ]);
   for (const tool of tools) {
     assert.equal(tool.annotations?.readOnlyHint, true);
-    assert.match(tool.description ?? '', /illustrative/i);
+    if (tool.name !== 'get_live_open_jobs') {
+      assert.match(tool.description ?? '', /illustrative/i);
+    }
   }
 
   const listResult = parseToolResult(
@@ -167,4 +172,13 @@ test('invalid inputs return MCP errors and the server keeps running', async () =
     })
   );
   assert.equal(stillAlive.score, 33);
+});
+
+test('get_live_open_jobs returns an MCP error when SERPAPI_API_KEY is missing', async () => {
+  if (process.env.SERPAPI_API_KEY) return;
+  await assertToolError('get_live_open_jobs', {
+    role: 'Machine Learning Engineer',
+    city: 'Bangalore',
+    limit: 3,
+  });
 });

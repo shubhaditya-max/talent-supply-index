@@ -46,7 +46,7 @@ function makeErrorResult(message) {
 function createServer() {
   const server = new McpServer({
     name: 'talent-supply-index',
-    version: '0.1.0',
+    version: '0.2.0',
   });
 
   server.registerTool(
@@ -173,6 +173,106 @@ function createServer() {
           budget_lpa,
           results,
           disclaimer: DISCLAIMER,
+        });
+      } catch (err) {
+        return makeErrorResult(err instanceof Error ? err.message : String(err));
+      }
+    }
+  );
+
+  server.registerTool(
+    'get_live_open_jobs',
+    {
+      description:
+        'Fetch live open job listings in India from Google Jobs via SerpApi (requires SERPAPI_API_KEY environment variable). Returns real hiring companies, titles, posted time, and apply links.',
+      annotations: {
+        readOnlyHint: true,
+        openWorldHint: true,
+      },
+      inputSchema: z.object({
+        role: z
+          .string()
+          .min(2)
+          .describe('Job title or role to search for (e.g., "Machine Learning Engineer").'),
+        city: z
+          .string()
+          .min(2)
+          .describe('Indian city to search in (e.g., "Bangalore", "Delhi NCR", "Mumbai").'),
+        limit: z
+          .number()
+          .int()
+          .min(1)
+          .max(10)
+          .default(5)
+          .describe('Number of live listings to return (1 to 10).'),
+      }),
+      outputSchema: z.object({
+        role: z.string(),
+        city: z.string(),
+        source: z.string(),
+        fetched_at: z.string(),
+        count: z.number().int(),
+        jobs: z.array(
+          z.object({
+            title: z.string(),
+            company: z.string(),
+            location: z.string(),
+            via: z.string().nullable(),
+            posted_at: z.string().nullable(),
+            schedule_type: z.string().nullable(),
+            salary: z.string().nullable(),
+            apply_link: z.string().nullable(),
+          })
+        ),
+      }),
+    },
+    async ({ role, city, limit }) => {
+      const apiKey = process.env.SERPAPI_API_KEY;
+      if (!apiKey) {
+        return makeErrorResult(
+          'SERPAPI_API_KEY environment variable is not set. Add your free SerpApi key to your MCP client env config to fetch live open jobs.'
+        );
+      }
+
+      try {
+        const params = new URLSearchParams({
+          engine: 'google_jobs',
+          q: role,
+          location: `${city}, India`,
+          gl: 'in',
+          hl: 'en',
+          api_key: apiKey,
+        });
+
+        const res = await fetch(`https://serpapi.com/search.json?${params.toString()}`);
+        if (!res.ok) {
+          return makeErrorResult(`SerpApi HTTP error: ${res.status} ${res.statusText}`);
+        }
+
+        const data = await res.json();
+        if (data.error) {
+          return makeErrorResult(`SerpApi error: ${data.error}`);
+        }
+
+        const rawJobs = Array.isArray(data.jobs_results) ? data.jobs_results.slice(0, limit) : [];
+        const jobs = rawJobs.map((job) => ({
+          title: job.title ?? 'Untitled role',
+          company: job.company_name ?? 'Unknown company',
+          location: job.location ?? `${city}, India`,
+          via: job.via ?? null,
+          posted_at: job.detected_extensions?.posted_at ?? null,
+          schedule_type: job.detected_extensions?.schedule_type ?? null,
+          salary: job.detected_extensions?.salary ?? null,
+          apply_link: job.apply_options?.[0]?.link ?? job.share_link ?? null,
+        }));
+
+        return makeSuccessResult({
+          role,
+          city,
+          source: 'Google Jobs via SerpApi',
+          fetched_at: new Date().toISOString(),
+          count: jobs.length,
+          jobs,
         });
       } catch (err) {
         return makeErrorResult(err instanceof Error ? err.message : String(err));
