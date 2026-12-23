@@ -356,13 +356,13 @@
       <div class="logo-mark">TSI</div>
       <div>
         <div>TSI</div>
-        <div class="logo-sub">Talent Intelligence Platform</div>
+        <div class="logo-sub">Independent planning demo</div>
       </div>
     </div>
   </div>
   <div class="badge">
     <div class="badge-dot"></div>
-    TSI Beta · Live data simulation
+    Illustrative data · No live connection
   </div>
 </div>
 
@@ -387,7 +387,7 @@
   <div class="content">
     <div class="page-head">
       <h1>Talent Supply <em>Index</em></h1>
-      <p>Before you post a role — know if the hire is possible. Enter a role, city, and budget to get your Probability of Hire score.</p>
+      <p>Compare roles, cities, and budgets with an illustrative Hiring Feasibility Score. Scores are planning heuristics, not hiring probabilities. Salary bands, pool sizes, and score caps are unverified demo assumptions.</p>
     </div>
 
     <!-- Search card -->
@@ -452,13 +452,13 @@
     <div id="empty">
       <div class="e-icon">📡</div>
       <h3>No analysis yet</h3>
-      <p>Select a role, city, and budget above to see your Probability of Hire score and market intelligence.</p>
+      <p>Select a role, city, and budget to explore the illustrative benchmarks.</p>
     </div>
 
     <!-- Loading -->
     <div id="loading">
       <div class="spinner"></div>
-      <p style="color:var(--muted);font-size:14px">Scanning 10M+ candidate profiles…</p>
+      <p style="color:var(--muted);font-size:14px">Calculating from illustrative benchmarks…</p>
     </div>
 
     <!-- Results -->
@@ -469,138 +469,14 @@
 
 <div class="watermark">TSI · Concept Demo</div>
 
+<script src="model.js"></script>
 <script>
 function toggleSidebar() {
   document.querySelector('.sidebar').classList.toggle('open');
   document.getElementById('overlay').classList.toggle('open');
 }
 
-// ── Data model ──
-// Each entry: [minMarket, midMarket, maxMarket, cityPool, score]
-// score = probability of hire % at budget
-const DATA = {
-  "Machine Learning Engineer": {
-    base: [22, 38, 65],
-    cities: {
-      "Bangalore":  { pool: 4200, score: function(b){ return calc(b,22,38,65,0.9); } },
-      "Hyderabad":  { pool: 1800, score: function(b){ return calc(b,20,34,58,0.85); } },
-      "Pune":       { pool: 680,  score: function(b){ return calc(b,22,36,60,0.6); } },
-      "Delhi NCR":  { pool: 1100, score: function(b){ return calc(b,22,38,62,0.75); } },
-      "Mumbai":     { pool: 920,  score: function(b){ return calc(b,24,40,68,0.7); } },
-      "Chennai":    { pool: 540,  score: function(b){ return calc(b,18,32,55,0.65); } },
-      "Kolkata":    { pool: 180,  score: function(b){ return calc(b,15,26,45,0.45); } },
-    }
-  },
-  "Backend Engineer (Node.js)": {
-    base: [12, 22, 40],
-    cities: {
-      "Bangalore":  { pool: 8800, score: function(b){ return calc(b,12,22,40,0.95); } },
-      "Hyderabad":  { pool: 5200, score: function(b){ return calc(b,10,20,36,0.92); } },
-      "Pune":       { pool: 4100, score: function(b){ return calc(b,10,20,36,0.9); } },
-      "Delhi NCR":  { pool: 6200, score: function(b){ return calc(b,12,22,40,0.92); } },
-      "Mumbai":     { pool: 5800, score: function(b){ return calc(b,14,25,44,0.88); } },
-      "Chennai":    { pool: 3400, score: function(b){ return calc(b,10,20,36,0.88); } },
-      "Kolkata":    { pool: 1200, score: function(b){ return calc(b,8,16,28,0.75); } },
-    }
-  },
-  "Product Manager": {
-    base: [18, 32, 55],
-    cities: {
-      "Bangalore":  { pool: 3100, score: function(b){ return calc(b,18,32,55,0.85); } },
-      "Delhi NCR":  { pool: 2400, score: function(b){ return calc(b,18,32,52,0.83); } },
-      "Mumbai":     { pool: 2200, score: function(b){ return calc(b,20,34,58,0.80); } },
-      "Hyderabad":  { pool: 1200, score: function(b){ return calc(b,16,28,48,0.78); } },
-      "Pune":       { pool: 900,  score: function(b){ return calc(b,16,28,46,0.72); } },
-      "Chennai":    { pool: 700,  score: function(b){ return calc(b,15,26,44,0.68); } },
-      "Kolkata":    { pool: 280,  score: function(b){ return calc(b,12,22,38,0.50); } },
-    }
-  },
-  "Data Scientist": {
-    base: [15, 28, 50],
-    cities: {
-      "Bangalore":  { pool: 5600, score: function(b){ return calc(b,15,28,50,0.9); } },
-      "Hyderabad":  { pool: 2800, score: function(b){ return calc(b,14,26,46,0.87); } },
-      "Delhi NCR":  { pool: 2200, score: function(b){ return calc(b,15,28,50,0.84); } },
-      "Mumbai":     { pool: 1800, score: function(b){ return calc(b,16,30,52,0.80); } },
-      "Pune":       { pool: 1400, score: function(b){ return calc(b,14,26,46,0.78); } },
-      "Chennai":    { pool: 980,  score: function(b){ return calc(b,12,24,42,0.72); } },
-      "Kolkata":    { pool: 420,  score: function(b){ return calc(b,10,20,36,0.55); } },
-    }
-  },
-  "DevOps / SRE": {
-    base: [14, 26, 48],
-    cities: {
-      "Bangalore":  { pool: 3800, score: function(b){ return calc(b,14,26,48,0.88); } },
-      "Hyderabad":  { pool: 1900, score: function(b){ return calc(b,12,24,44,0.84); } },
-      "Delhi NCR":  { pool: 2100, score: function(b){ return calc(b,14,26,48,0.84); } },
-      "Mumbai":     { pool: 1600, score: function(b){ return calc(b,15,28,50,0.80); } },
-      "Pune":       { pool: 1800, score: function(b){ return calc(b,12,24,44,0.82); } },
-      "Chennai":    { pool: 1100, score: function(b){ return calc(b,11,22,40,0.76); } },
-      "Kolkata":    { pool: 380,  score: function(b){ return calc(b,9,18,32,0.58); } },
-    }
-  },
-  "Frontend Engineer (React)": {
-    base: [10, 18, 35],
-    cities: {
-      "Bangalore":  { pool: 9200, score: function(b){ return calc(b,10,18,35,0.95); } },
-      "Hyderabad":  { pool: 6100, score: function(b){ return calc(b,9,17,32,0.93); } },
-      "Pune":       { pool: 5400, score: function(b){ return calc(b,9,16,30,0.92); } },
-      "Delhi NCR":  { pool: 7100, score: function(b){ return calc(b,10,18,34,0.93); } },
-      "Mumbai":     { pool: 6200, score: function(b){ return calc(b,11,20,36,0.90); } },
-      "Chennai":    { pool: 3800, score: function(b){ return calc(b,8,16,30,0.88); } },
-      "Kolkata":    { pool: 1600, score: function(b){ return calc(b,7,14,26,0.78); } },
-    }
-  },
-  "iOS Developer": {
-    base: [14, 24, 44],
-    cities: {
-      "Bangalore":  { pool: 2100, score: function(b){ return calc(b,14,24,44,0.80); } },
-      "Hyderabad":  { pool: 900,  score: function(b){ return calc(b,12,22,40,0.74); } },
-      "Pune":       { pool: 780,  score: function(b){ return calc(b,12,22,40,0.72); } },
-      "Delhi NCR":  { pool: 1200, score: function(b){ return calc(b,14,24,44,0.76); } },
-      "Mumbai":     { pool: 1400, score: function(b){ return calc(b,15,26,46,0.75); } },
-      "Chennai":    { pool: 620,  score: function(b){ return calc(b,11,20,36,0.68); } },
-      "Kolkata":    { pool: 240,  score: function(b){ return calc(b,9,16,28,0.50); } },
-    }
-  },
-  "Sales Manager (B2B SaaS)": {
-    base: [12, 22, 40],
-    cities: {
-      "Bangalore":  { pool: 3400, score: function(b){ return calc(b,12,22,40,0.88); } },
-      "Delhi NCR":  { pool: 4200, score: function(b){ return calc(b,12,22,40,0.90); } },
-      "Mumbai":     { pool: 3800, score: function(b){ return calc(b,13,24,42,0.87); } },
-      "Hyderabad":  { pool: 1800, score: function(b){ return calc(b,11,20,36,0.82); } },
-      "Pune":       { pool: 1400, score: function(b){ return calc(b,11,20,36,0.80); } },
-      "Chennai":    { pool: 1100, score: function(b){ return calc(b,10,18,32,0.75); } },
-      "Kolkata":    { pool: 800,  score: function(b){ return calc(b,9,16,28,0.70); } },
-    }
-  },
-  "UI/UX Designer": {
-    base: [8, 16, 30],
-    cities: {
-      "Bangalore":  { pool: 5200, score: function(b){ return calc(b,8,16,30,0.92); } },
-      "Delhi NCR":  { pool: 4100, score: function(b){ return calc(b,8,16,30,0.90); } },
-      "Mumbai":     { pool: 3800, score: function(b){ return calc(b,9,18,32,0.88); } },
-      "Hyderabad":  { pool: 2600, score: function(b){ return calc(b,7,15,28,0.86); } },
-      "Pune":       { pool: 2200, score: function(b){ return calc(b,7,14,26,0.84); } },
-      "Chennai":    { pool: 1800, score: function(b){ return calc(b,6,13,24,0.80); } },
-      "Kolkata":    { pool: 900,  score: function(b){ return calc(b,5,11,20,0.70); } },
-    }
-  },
-};
-
-function calc(budget, min, mid, max, maxScore) {
-  if (budget >= max) return Math.round(maxScore * 100);
-  if (budget >= mid) {
-    const t = (budget - mid) / (max - mid);
-    return Math.round((0.55 + t * (maxScore - 0.55)) * 100);
-  }
-  if (budget >= min) {
-    const t = (budget - min) / (mid - min);
-    return Math.round((0.10 + t * 0.45) * 100);
-  }
-  return Math.round(Math.max(3, (budget / min) * 10));
-}
+const { DATA, calculateScore, getBenchmark } = TalentSupply;
 
 function scoreColor(s) {
   if (s >= 70) return 'var(--good)';
@@ -616,7 +492,7 @@ function scoreLabel(s) {
 function analyse() {
   const role = document.getElementById('role').value;
   const city = document.getElementById('city').value;
-  const salary = parseInt(document.getElementById('salary').value);
+  const salary = Number(document.getElementById('salary').value);
 
   if (!role || !city || !salary) {
     alert('Please fill in all three fields.');
@@ -630,48 +506,42 @@ function analyse() {
   setTimeout(() => {
     document.getElementById('loading').style.display = 'none';
     renderResults(role, city, salary);
-  }, 1400);
+  }, 0);
 }
 
 function renderResults(role, city, salary) {
   const roleData = DATA[role];
-  const cityData = roleData.cities[city];
-  const score = cityData.score(salary);
+  const cityData = getBenchmark(role, city);
+  const score = calculateScore(salary, cityData);
   const pool = cityData.pool;
-  const [mMin, mMid, mMax] = roleData.base;
+  const [mMin, mMid, mMax] = cityData.salary;
   const verdict = scoreLabel(score);
   const color = scoreColor(score);
 
   // City comparisons
   const allCities = Object.entries(roleData.cities)
-    .map(([c, d]) => ({ city: c, pool: d.pool, score: d.score(salary) }))
+    .map(([c, d]) => ({ city: c, pool: d.pool, score: calculateScore(salary, d) }))
     .sort((a, b) => b.score - a.score);
 
   const maxPool = Math.max(...allCities.map(c => c.pool));
 
   // Salary position
-  const salaryPct = Math.min(100, Math.round(((salary - mMin) / (mMax - mMin)) * 100));
+  const salaryPct = Math.max(0, Math.min(100, Math.round(((salary - mMin) / (mMax - mMin)) * 100)));
   const midPct = Math.round(((mMid - mMin) / (mMax - mMin)) * 100);
 
-  // Recommendations
+  // Recommendations describe the assumptions, without predicting outcomes.
   const recos = [];
-  if (score < 40) {
-    recos.push({ icon: '💰', title: 'Increase budget to market mid', text: `The market mid for ${role} in ${city} is ₹${mMid}–${mMax} LPA. At your current budget of ₹${salary} LPA, you're below the floor for most active candidates.` });
+  if (salary < mMid) {
+    recos.push({ icon: '💰', title: 'Compare a higher budget', text: `Your budget is ${salary < mMin ? 'below the illustrative floor' : 'between the illustrative floor and midpoint'}. The midpoint for ${role} in ${city} is ₹${mMid} LPA. Compare that budget to see how the score changes.` });
   }
-  if (score < 60) {
-    const better = allCities.filter(c => c.city !== city && c.score > score + 15).slice(0, 2);
-    if (better.length) {
-      recos.push({ icon: '📍', title: `Consider ${better[0].city} for ${better[0].score}% hire probability`, text: `${better[0].city} has ${roleData.cities[better[0].city].pool.toLocaleString()} matching candidates and a higher match at your budget. ${better.length > 1 ? better[1].city + ' is also worth exploring.' : ''}` });
-    }
-    recos.push({ icon: '🌐', title: 'Open to remote-first hiring', text: `Expanding to remote unlocks ${allCities.reduce((a,b) => a + b.pool, 0).toLocaleString()} total candidates across India, dramatically increasing your Probability of Hire.` });
+  const better = allCities.filter(c => c.city !== city && c.score > score + 15).slice(0, 2);
+  if (better.length) {
+    recos.push({ icon: '📍', title: `Compare ${better[0].city}: ${better[0].score}/100`, text: `This city scores higher at the same budget under the demo assumptions. Validate current salary expectations and candidate availability before choosing a location.` });
   }
   if (score >= 70) {
-    recos.push({ icon: '✅', title: 'Strong conditions — move fast', text: `Supply is healthy for this role in ${city} at ₹${salary} LPA. Competitor demand is active; campaigns started within 2 weeks close 40% faster on average.` });
-    recos.push({ icon: '🎯', title: 'Sharpen screening criteria', text: `With a strong supply pool of ${pool.toLocaleString()} candidates, you can afford to be specific. Narrow to your top 3 must-have skills to improve quality of shortlist.` });
+    recos.push({ icon: '✅', title: 'Strong score under these assumptions', text: `Your budget compares favorably with the illustrative salary band. This does not establish candidate availability, response rates, or time to hire.` });
   }
-  if (recos.length === 0) {
-    recos.push({ icon: '⚡', title: 'Acceptable but optimisable', text: `You're in the workable range. Small salary adjustments of ₹2–4 LPA could meaningfully improve response rates from senior candidates.` });
-  }
+  recos.push({ icon: '🔎', title: 'Validate against your hiring requirements', text: `Check current salary data, seniority, skills, and working arrangements. Candidate pool counts are illustrative and do not enter this score; employer competition is not modeled.` });
 
   const circumference = 2 * Math.PI * 44;
   const strokeDashoffset = circumference - (score / 100) * circumference;
@@ -714,33 +584,33 @@ function renderResults(role, city, salary) {
               stroke-linecap="round" style="transition:stroke-dashoffset 1s ease"/>
           </svg>
           <div class="score-ring-label">
-            <div class="pct" style="color:${color}">${score}%</div>
-            <div class="pct-sub">P(Hire)</div>
+            <div class="pct" style="color:${color}">${score}</div>
+            <div class="pct-sub">Score / 100</div>
           </div>
         </div>
         <div class="score-info">
           <h2>${role}</h2>
           <div class="verdict" style="background:${verdict.bg};color:${verdict.color}">${verdict.text}</div>
-          <p>${city} · Budget ₹${salary} LPA · ${pool.toLocaleString()} matching candidates in TSI</p>
+          <p>${city} · Budget ₹${salary} LPA · illustrative feasibility score</p>
         </div>
       </div>
       <div class="score-stats">
         <div class="stat-card">
-          <div class="sc-label">Active candidates in ${city}</div>
+          <div class="sc-label">Illustrative pool in ${city}</div>
           <div class="sc-val" style="color:var(--accent)">${pool.toLocaleString()}</div>
-          <div class="sc-sub">in TSI database</div>
+          <div class="sc-sub">Demo assumption; not a verified count</div>
         </div>
         <div class="stat-card">
-          <div class="sc-label">Market mid salary</div>
-          <div class="sc-val" style="color:var(--accent2)">₹${mMid}–${mMax} LPA</div>
-          <div class="sc-sub">based on live candidate expectations</div>
+          <div class="sc-label">Illustrative salary midpoint</div>
+          <div class="sc-val" style="color:var(--accent2)">₹${mMid} LPA</div>
+          <div class="sc-sub">City-specific demo assumption</div>
         </div>
       </div>
     </div>
 
     <!-- Salary band -->
     <div class="salary-section">
-      <div class="section-title">Salary market benchmark</div>
+      <div class="section-title">Illustrative salary benchmark</div>
       <div class="salary-bar-wrap">
         <div class="salary-labels">
           <span>₹${mMin} LPA (floor)</span>
@@ -759,10 +629,10 @@ function renderResults(role, city, salary) {
         </div>
         <div style="height:24px"></div>
         <div class="salary-legend">
-          <div class="sl-item"><div class="sl-dot" style="background:var(--danger)"></div> Below floor — very low response rate</div>
-          <div class="sl-item"><div class="sl-dot" style="background:var(--warn)"></div> Below mid — limited pool</div>
-          <div class="sl-item"><div class="sl-dot" style="background:var(--good)"></div> At or above mid — strong response</div>
-          <div class="sl-item"><div class="sl-dot" style="background:var(--text)"></div> Market midpoint</div>
+          <div class="sl-item"><div class="sl-dot" style="background:var(--danger)"></div> Below illustrative floor</div>
+          <div class="sl-item"><div class="sl-dot" style="background:var(--warn)"></div> Below illustrative midpoint</div>
+          <div class="sl-item"><div class="sl-dot" style="background:var(--good)"></div> At or above illustrative midpoint</div>
+          <div class="sl-item"><div class="sl-dot" style="background:var(--text)"></div> Illustrative midpoint</div>
           <div class="sl-item"><div class="sl-dot" style="background:${color}"></div> Your budget</div>
         </div>
       </div>
@@ -770,13 +640,13 @@ function renderResults(role, city, salary) {
 
     <!-- City heatmap -->
     <div class="cities-section">
-      <div class="section-title">Candidate availability by city — ${role}</div>
+      <div class="section-title">Illustrative candidate pools by city — ${role}</div>
       <div class="city-list">${cityRows}</div>
     </div>
 
     <!-- Recommendations -->
     <div class="reco-section">
-      <div class="section-title">TSI recommendations</div>
+      <div class="section-title">Planning suggestions</div>
       <div class="reco-list">${recoHTML}</div>
     </div>
   `;
