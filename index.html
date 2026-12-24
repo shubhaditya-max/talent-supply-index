@@ -61,7 +61,12 @@
     padding: 5px 12px; border-radius: 20px;
     font-size: 12px; color: var(--accent2); font-weight: 500;
   }
+  .badge.live {
+    background: rgba(0,212,168,0.1); border-color: rgba(0,212,168,0.28);
+    color: var(--accent);
+  }
   .badge-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent2); animation: pulse 2s infinite; }
+  .badge.live .badge-dot { background: var(--accent); }
   @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
 
   /* ── Main layout ── */
@@ -135,6 +140,7 @@
   .field { flex: 1; display: flex; flex-direction: column; gap: 6px; }
   .field label { font-size: 12px; color: var(--muted); font-weight: 500; }
   .field select, .field input {
+    width: 100%;
     background: var(--surface2);
     border: 1px solid var(--border2);
     color: var(--text);
@@ -209,6 +215,15 @@
   .section-title {
     font-size: 12px; font-weight: 600; letter-spacing: 0.08em;
     color: var(--muted); text-transform: uppercase; margin-bottom: 14px;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .source-pill {
+    font-size: 10px; font-weight: 600; letter-spacing: 0.04em;
+    padding: 3px 8px; border-radius: 99px; text-transform: none;
+    background: rgba(0,212,168,0.12); color: var(--accent);
+  }
+  .source-pill.fallback {
+    background: rgba(123,110,246,0.12); color: var(--accent2);
   }
   .salary-section {
     background: var(--surface); border: 1px solid var(--border2);
@@ -264,6 +279,28 @@
   .reco-icon { font-size: 18px; margin-top: 1px; flex-shrink: 0; }
   .reco-text h4 { font-size: 13px; font-weight: 600; margin-bottom: 4px; }
   .reco-text p { font-size: 12px; color: var(--muted); line-height: 1.55; }
+
+  /* ── Live Jobs ── */
+  .jobs-section {
+    background: var(--surface); border: 1px solid var(--border2);
+    border-radius: 14px; padding: 24px; margin-bottom: 20px;
+  }
+  .jobs-list { display: flex; flex-direction: column; gap: 10px; margin-top: 4px; }
+  .job-card {
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    padding: 14px 16px; background: var(--surface2); border-radius: 10px;
+    border: 1px solid var(--border);
+  }
+  .job-meta h4 { font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+  .job-sub { font-size: 12px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 8px; }
+  .job-link {
+    background: rgba(0,212,168,0.12); color: var(--accent);
+    border: 1px solid rgba(0,212,168,0.28);
+    padding: 7px 14px; border-radius: 7px; font-size: 12px; font-weight: 600;
+    text-decoration: none; white-space: nowrap; transition: all 0.15s;
+  }
+  .job-link:hover { background: var(--accent); color: #000; }
+  .jobs-status { font-size: 13px; color: var(--muted); padding: 10px 0; }
 
   /* ── Empty state ── */
   #empty {
@@ -330,10 +367,11 @@
     .city-count { width: 56px; font-size: 11px; }
     .city-tag { font-size: 9px; padding: 2px 5px; }
 
-    .salary-section, .cities-section, .reco-section, .search-card { padding: 16px; }
+    .salary-section, .cities-section, .reco-section, .jobs-section, .search-card { padding: 16px; }
     .reco-item { padding: 12px; }
     .reco-text h4 { font-size: 12px; }
     .reco-text p { font-size: 11px; }
+    .job-card { flex-direction: column; align-items: flex-start; }
 
     .watermark { display: none; }
   }
@@ -356,13 +394,13 @@
       <div class="logo-mark">TSI</div>
       <div>
         <div>TSI</div>
-        <div class="logo-sub">Independent planning demo</div>
+        <div class="logo-sub">India hiring intelligence</div>
       </div>
     </div>
   </div>
-  <div class="badge">
+  <div class="badge" id="status-badge">
     <div class="badge-dot"></div>
-    Illustrative data · No live connection
+    <span id="status-badge-text">Illustrative data · Loading benchmarks…</span>
   </div>
 </div>
 
@@ -387,7 +425,7 @@
   <div class="content">
     <div class="page-head">
       <h1>Talent Supply <em>Index</em></h1>
-      <p>Compare roles, cities, and budgets with an illustrative Hiring Feasibility Score. Scores are planning heuristics, not hiring probabilities. Salary bands, pool sizes, and score caps are unverified demo assumptions.</p>
+      <p id="page-subtitle">Compare roles, cities, and budgets with a Hiring Feasibility Score. Scores are planning heuristics, not hiring probabilities.</p>
     </div>
 
     <!-- Search card -->
@@ -452,13 +490,13 @@
     <div id="empty">
       <div class="e-icon">📡</div>
       <h3>No analysis yet</h3>
-      <p>Select a role, city, and budget to explore the illustrative benchmarks.</p>
+      <p>Select a role, city, and budget to check salary benchmarks and live open jobs.</p>
     </div>
 
     <!-- Loading -->
     <div id="loading">
       <div class="spinner"></div>
-      <p style="color:var(--muted);font-size:14px">Calculating from illustrative benchmarks…</p>
+      <p style="color:var(--muted);font-size:14px">Calculating from market benchmarks…</p>
     </div>
 
     <!-- Results -->
@@ -467,7 +505,7 @@
   </div>
 </div>
 
-<div class="watermark">TSI · Concept Demo</div>
+<div class="watermark">TSI · placable.in</div>
 
 <script src="model.js"></script>
 <script>
@@ -476,7 +514,68 @@ function toggleSidebar() {
   document.getElementById('overlay').classList.toggle('open');
 }
 
+function escapeHtml(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 const { DATA, calculateScore, getBenchmark } = TalentSupply;
+let activeJobsRequestId = 0;
+
+// Load refreshed salary benchmarks from data/benchmarks.json on page load
+(async function loadLiveBenchmarks() {
+  const badge = document.getElementById('status-badge');
+  const badgeText = document.getElementById('status-badge-text');
+  const subtitle = document.getElementById('page-subtitle');
+
+  try {
+    const res = await fetch('./data/benchmarks.json', { cache: 'no-store' });
+    if (!res.ok) throw new Error('Benchmarks file unavailable');
+    const benchmarks = await res.json();
+    if (!benchmarks || !benchmarks.roles) throw new Error('Invalid benchmarks payload');
+
+    let liveCount = 0;
+    let fallbackCount = 0;
+
+    for (const [role, roleEntry] of Object.entries(benchmarks.roles)) {
+      if (!Object.hasOwn(DATA, role)) continue;
+      for (const [city, cityEntry] of Object.entries(roleEntry.cities || {})) {
+        if (!Object.hasOwn(DATA[role].cities, city)) continue;
+        if (Array.isArray(cityEntry.salary) && cityEntry.salary.length === 3) {
+          DATA[role].cities[city].salary = cityEntry.salary;
+        }
+        DATA[role].cities[city].status = cityEntry.status || 'fallback';
+        DATA[role].cities[city].source_url = cityEntry.source_url || null;
+        if (cityEntry.status === 'live') liveCount++;
+        else fallbackCount++;
+      }
+    }
+
+    const updatedDate = benchmarks.updated_at ? benchmarks.updated_at.slice(0, 10) : '';
+    const total = liveCount + fallbackCount;
+
+    TalentSupply.METADATA = {
+      updated_at: benchmarks.updated_at || null,
+      source: benchmarks.source || 'Public Indian salary benchmarks',
+      live_count: liveCount,
+      fallback_count: fallbackCount,
+    };
+
+    if (liveCount > 0) {
+      badge.classList.add('live');
+      badgeText.textContent = `Live benchmarks · ${liveCount}/${total} pairs (${updatedDate})`;
+      subtitle.textContent = `Benchmarked against public Indian salary data (AmbitionBox & Glassdoor, updated ${updatedDate}; ${liveCount}/${total} role-city pairs live). Scores are planning heuristics, not hiring probabilities.`;
+    } else {
+      badgeText.textContent = 'Illustrative data · Demo defaults';
+    }
+  } catch {
+    badgeText.textContent = 'Illustrative data · Demo defaults';
+  }
+})();
 
 function scoreColor(s) {
   if (s >= 70) return 'var(--good)';
@@ -506,6 +605,7 @@ function analyse() {
   setTimeout(() => {
     document.getElementById('loading').style.display = 'none';
     renderResults(role, city, salary);
+    fetchLiveJobs(role, city);
   }, 0);
 }
 
@@ -515,6 +615,7 @@ function renderResults(role, city, salary) {
   const score = calculateScore(salary, cityData);
   const pool = cityData.pool;
   const [mMin, mMid, mMax] = cityData.salary;
+  const isLive = cityData.status === 'live';
   const verdict = scoreLabel(score);
   const color = scoreColor(score);
 
@@ -529,19 +630,34 @@ function renderResults(role, city, salary) {
   const salaryPct = Math.max(0, Math.min(100, Math.round(((salary - mMin) / (mMax - mMin)) * 100)));
   const midPct = Math.round(((mMid - mMin) / (mMax - mMin)) * 100);
 
-  // Recommendations describe the assumptions, without predicting outcomes.
   const recos = [];
   if (salary < mMid) {
-    recos.push({ icon: '💰', title: 'Compare a higher budget', text: `Your budget is ${salary < mMin ? 'below the illustrative floor' : 'between the illustrative floor and midpoint'}. The midpoint for ${role} in ${city} is ₹${mMid} LPA. Compare that budget to see how the score changes.` });
+    recos.push({
+      icon: '💰',
+      title: 'Compare a higher budget',
+      text: `Your budget is ${salary < mMin ? 'below the benchmark floor' : 'between the floor and midpoint'}. The midpoint for ${role} in ${city} is ₹${mMid} LPA. Compare that budget to see how the score changes.`
+    });
   }
   const better = allCities.filter(c => c.city !== city && c.score > score + 15).slice(0, 2);
   if (better.length) {
-    recos.push({ icon: '📍', title: `Compare ${better[0].city}: ${better[0].score}/100`, text: `This city scores higher at the same budget under the demo assumptions. Validate current salary expectations and candidate availability before choosing a location.` });
+    recos.push({
+      icon: '📍',
+      title: `Compare ${better[0].city}: ${better[0].score}/100`,
+      text: `This city scores higher at the same budget under current benchmarks. Validate candidate availability and notice-period constraints before choosing a location.`
+    });
   }
   if (score >= 70) {
-    recos.push({ icon: '✅', title: 'Strong score under these assumptions', text: `Your budget compares favorably with the illustrative salary band. This does not establish candidate availability, response rates, or time to hire.` });
+    recos.push({
+      icon: '✅',
+      title: 'Strong budget competitiveness',
+      text: `Your budget compares favorably with the ${isLive ? 'market' : 'illustrative'} salary band. This does not guarantee candidate response rates or time to hire.`
+    });
   }
-  recos.push({ icon: '🔎', title: 'Validate against your hiring requirements', text: `Check current salary data, seniority, skills, and working arrangements. Candidate pool counts are illustrative and do not enter this score; employer competition is not modeled.` });
+  recos.push({
+    icon: '🔎',
+    title: 'Validate against your hiring requirements',
+    text: `Check seniority, niche skills, and notice-period expectations. Candidate pool counts are illustrative and do not enter this score.`
+  });
 
   const circumference = 2 * Math.PI * 44;
   const strokeDashoffset = circumference - (score / 100) * circumference;
@@ -554,7 +670,7 @@ function renderResults(role, city, salary) {
       c.score > score + 10 ? `<span class="city-tag" style="background:rgba(34,197,94,0.1);color:var(--good)">↑ Better</span>` : '';
     return `
       <div class="city-row">
-        <div class="city-name" style="color:${isCurrent ? 'var(--text)' : 'var(--muted)'};font-weight:${isCurrent ? 600 : 400}">${c.city}</div>
+        <div class="city-name" style="color:${isCurrent ? 'var(--text)' : 'var(--muted)'};font-weight:${isCurrent ? 600 : 400}">${escapeHtml(c.city)}</div>
         <div class="city-bar-track">
           <div class="city-bar-fill" style="width:${barPct}%;background:${barColor};opacity:${isCurrent ? 1 : 0.4}"></div>
         </div>
@@ -567,8 +683,8 @@ function renderResults(role, city, salary) {
     <div class="reco-item">
       <div class="reco-icon">${r.icon}</div>
       <div class="reco-text">
-        <h4>${r.title}</h4>
-        <p>${r.text}</p>
+        <h4>${escapeHtml(r.title)}</h4>
+        <p>${escapeHtml(r.text)}</p>
       </div>
     </div>`).join('');
 
@@ -589,28 +705,31 @@ function renderResults(role, city, salary) {
           </div>
         </div>
         <div class="score-info">
-          <h2>${role}</h2>
+          <h2>${escapeHtml(role)}</h2>
           <div class="verdict" style="background:${verdict.bg};color:${verdict.color}">${verdict.text}</div>
-          <p>${city} · Budget ₹${salary} LPA · illustrative feasibility score</p>
+          <p>${escapeHtml(city)} · Budget ₹${salary} LPA · ${isLive ? 'market-benchmarked' : 'illustrative'} feasibility score</p>
         </div>
       </div>
       <div class="score-stats">
         <div class="stat-card">
-          <div class="sc-label">Illustrative pool in ${city}</div>
+          <div class="sc-label">Illustrative pool in ${escapeHtml(city)}</div>
           <div class="sc-val" style="color:var(--accent)">${pool.toLocaleString()}</div>
           <div class="sc-sub">Demo assumption; not a verified count</div>
         </div>
         <div class="stat-card">
-          <div class="sc-label">Illustrative salary midpoint</div>
+          <div class="sc-label">${isLive ? 'Market salary midpoint' : 'Illustrative salary midpoint'}</div>
           <div class="sc-val" style="color:var(--accent2)">₹${mMid} LPA</div>
-          <div class="sc-sub">City-specific demo assumption</div>
+          <div class="sc-sub">${isLive ? 'AmbitionBox & Glassdoor benchmark' : 'Fallback demo assumption'}</div>
         </div>
       </div>
     </div>
 
     <!-- Salary band -->
     <div class="salary-section">
-      <div class="section-title">Illustrative salary benchmark</div>
+      <div class="section-title">
+        <span>${isLive ? 'Market salary benchmark' : 'Illustrative salary benchmark'}</span>
+        <span class="source-pill ${isLive ? '' : 'fallback'}">${isLive ? 'Live benchmark' : 'Fallback default'}</span>
+      </div>
       <div class="salary-bar-wrap">
         <div class="salary-labels">
           <span>₹${mMin} LPA (floor)</span>
@@ -629,18 +748,27 @@ function renderResults(role, city, salary) {
         </div>
         <div style="height:24px"></div>
         <div class="salary-legend">
-          <div class="sl-item"><div class="sl-dot" style="background:var(--danger)"></div> Below illustrative floor</div>
-          <div class="sl-item"><div class="sl-dot" style="background:var(--warn)"></div> Below illustrative midpoint</div>
-          <div class="sl-item"><div class="sl-dot" style="background:var(--good)"></div> At or above illustrative midpoint</div>
-          <div class="sl-item"><div class="sl-dot" style="background:var(--text)"></div> Illustrative midpoint</div>
+          <div class="sl-item"><div class="sl-dot" style="background:var(--danger)"></div> Below floor</div>
+          <div class="sl-item"><div class="sl-dot" style="background:var(--warn)"></div> Below midpoint</div>
+          <div class="sl-item"><div class="sl-dot" style="background:var(--good)"></div> At or above midpoint</div>
+          <div class="sl-item"><div class="sl-dot" style="background:var(--text)"></div> Benchmark midpoint</div>
           <div class="sl-item"><div class="sl-dot" style="background:${color}"></div> Your budget</div>
         </div>
       </div>
     </div>
 
+    <!-- Live Open Jobs -->
+    <div class="jobs-section">
+      <div class="section-title">
+        <span>Live open jobs — ${escapeHtml(role)} in ${escapeHtml(city)}</span>
+        <span class="source-pill">Google Jobs</span>
+      </div>
+      <div id="live-jobs-container" class="jobs-status">Fetching live listings…</div>
+    </div>
+
     <!-- City heatmap -->
     <div class="cities-section">
-      <div class="section-title">Illustrative candidate pools by city — ${role}</div>
+      <div class="section-title">Illustrative candidate pools by city — ${escapeHtml(role)}</div>
       <div class="city-list">${cityRows}</div>
     </div>
 
@@ -652,6 +780,49 @@ function renderResults(role, city, salary) {
   `;
 
   document.getElementById('results').style.display = 'block';
+}
+
+async function fetchLiveJobs(role, city) {
+  const reqId = ++activeJobsRequestId;
+  const container = document.getElementById('live-jobs-container');
+  if (!container) return;
+
+  try {
+    const params = new URLSearchParams({ role, city, limit: '5' });
+    const res = await fetch(`/api/jobs?${params.toString()}`);
+    const data = await res.json();
+
+    if (reqId !== activeJobsRequestId) return;
+
+    if (!res.ok) {
+      container.innerHTML = `<div class="jobs-status">${escapeHtml(data.error || 'Could not load live jobs.')}</div>`;
+      return;
+    }
+
+    if (!Array.isArray(data.jobs) || data.jobs.length === 0) {
+      container.innerHTML = `<div class="jobs-status">No live listings found right now for ${escapeHtml(role)} in ${escapeHtml(city)}.</div>`;
+      return;
+    }
+
+    container.className = 'jobs-list';
+    container.innerHTML = data.jobs.map(job => {
+      const details = [job.company, job.location, job.posted_at, job.via].filter(Boolean).map(escapeHtml).join(' · ');
+      const applyBtn = job.apply_link
+        ? `<a class="job-link" href="${escapeHtml(job.apply_link)}" target="_blank" rel="noopener noreferrer">View role ↗</a>`
+        : '';
+      return `
+        <div class="job-card">
+          <div class="job-meta">
+            <h4>${escapeHtml(job.title)}</h4>
+            <div class="job-sub">${details}</div>
+          </div>
+          ${applyBtn}
+        </div>`;
+    }).join('');
+  } catch {
+    if (reqId !== activeJobsRequestId) return;
+    container.innerHTML = `<div class="jobs-status">Live jobs API unavailable in local static preview. Deploy on Vercel with SERPAPI_API_KEY to enable.</div>`;
+  }
 }
 </script>
 </body>
