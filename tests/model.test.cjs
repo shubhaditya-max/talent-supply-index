@@ -4,10 +4,15 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const { DATA, calculateScore, getBenchmark } = require('../model.js');
 
+const SAMPLE_BENCHMARK = { pool: 4200, salary: [22, 38, 65], scoreCap: 0.9 };
+const SAMPLE_BENCHMARK_ALT = { pool: 4200, salary: [14, 42, 57], scoreCap: 0.9 };
+
 test('known example and supported coverage', () => {
   assert.equal(Object.keys(DATA).length, 9);
   for (const role of Object.values(DATA)) assert.equal(Object.keys(role.cities).length, 7);
-  assert.equal(calculateScore(30, getBenchmark('Machine Learning Engineer', 'Bangalore')), 33);
+  // Uses fixed sample data so benchmark refreshes do not break scoring math tests.
+  assert.equal(calculateScore(30, SAMPLE_BENCHMARK), 33);
+  assert.equal(calculateScore(30, SAMPLE_BENCHMARK_ALT), 36);
 });
 
 test('all city scores stay bounded and never fall with rising budgets', () => {
@@ -30,9 +35,8 @@ test('all city scores stay bounded and never fall with rising budgets', () => {
 });
 
 test('invalid budgets and unsupported lookups fail explicitly', () => {
-  const benchmark = getBenchmark('Machine Learning Engineer', 'Bangalore');
   for (const budget of [0, -1, NaN, Infinity, '30', null]) {
-    assert.throws(() => calculateScore(budget, benchmark), RangeError);
+    assert.throws(() => calculateScore(budget, SAMPLE_BENCHMARK), RangeError);
   }
   assert.throws(() => getBenchmark('Unknown', 'Bangalore'), RangeError);
   assert.throws(() => getBenchmark('Machine Learning Engineer', 'Unknown'), RangeError);
