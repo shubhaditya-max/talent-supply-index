@@ -12,8 +12,14 @@ const UPDATED_DATE = METADATA?.updated_at
 
 const DISCLAIMER =
   METADATA?.live_count > 0
-    ? `Salary bands sourced from ${METADATA.source} (refreshed ${UPDATED_DATE}; ${METADATA.live_count} live, ${METADATA.fallback_count} fallback). The score is a planning heuristic, not a hiring probability.`
+    ? `Unverified estimate from search snippets (${METADATA.source}; refreshed ${UPDATED_DATE}; ${METADATA.live_count} unverified estimates from search snippets, ${METADATA.fallback_count} illustrative fallback). The score is a planning heuristic, not a hiring probability. Candidate pool sizes and score caps are illustrative.`
     : 'Illustrative, unverified demo data. The score is a planning heuristic, not a hiring probability. Candidate pool does not affect the score.';
+
+function getDataLabel(status) {
+  return status === 'live'
+    ? 'Unverified estimate from search snippets'
+    : 'Illustrative fallback';
+}
 
 const ROLES = Object.keys(DATA);
 const CITIES = [
@@ -84,7 +90,7 @@ function createServer() {
     'score_hiring_feasibility',
     {
       description:
-        'Calculate a Hiring Feasibility Score (0 to 100) and salary band for a role, city, and budget in INR LPA using refreshed Indian salary benchmarks.',
+        'Calculate a Hiring Feasibility Score (0 to 100) and salary band for a role, city, and budget in INR LPA using unverified estimates from search snippets (or illustrative fallback defaults).',
       annotations: {
         readOnlyHint: true,
       },
@@ -106,6 +112,7 @@ function createServer() {
         }),
         max_score_for_city: z.number().int(),
         data_status: z.string(),
+        data_label: z.string(),
         source_url: z.string().nullable(),
         updated_at: z.string().nullable(),
         disclaimer: z.string(),
@@ -126,6 +133,7 @@ function createServer() {
           salary_band_lpa: { floor, midpoint, top },
           max_score_for_city: Math.round(benchmark.scoreCap * 100),
           data_status: benchmark.status ?? 'fallback',
+          data_label: getDataLabel(benchmark.status),
           source_url: benchmark.source_url ?? null,
           updated_at: METADATA?.updated_at ?? null,
           disclaimer: DISCLAIMER,
@@ -140,7 +148,7 @@ function createServer() {
     'compare_cities',
     {
       description:
-        'Compare Hiring Feasibility Scores across all supported Indian cities for a role and budget in INR LPA using refreshed Indian salary benchmarks.',
+        'Compare Hiring Feasibility Scores across all supported Indian cities for a role and budget in INR LPA using unverified estimates from search snippets (or illustrative fallback defaults).',
       annotations: {
         readOnlyHint: true,
       },
@@ -159,6 +167,7 @@ function createServer() {
             verdict: VerdictSchema,
             salary_midpoint_lpa: z.number(),
             data_status: z.string(),
+            data_label: z.string(),
           })
         ),
         disclaimer: z.string(),
@@ -177,6 +186,7 @@ function createServer() {
               verdict: getVerdict(score),
               salary_midpoint_lpa: benchmark.salary[1],
               data_status: benchmark.status ?? 'fallback',
+              data_label: getDataLabel(benchmark.status),
             };
           })
           .sort((a, b) => b.score - a.score || a.city.localeCompare(b.city, 'en'));
