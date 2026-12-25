@@ -4,17 +4,17 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Placable — Can you hire this role on this budget?</title>
-<meta name="description" content="Interactive Indian hiring feasibility tool for recruiters and hiring managers. Compare role budgets, unverified estimates from search snippets, illustrative talent pools, and live open jobs across 7 Indian cities.">
+<meta name="description" content="Interactive Indian hiring feasibility tool for recruiters and hiring managers. Compare role budgets, unverified estimates from search snippets, and live open jobs across 7 Indian cities.">
 <meta name="theme-color" content="#F5F1E8">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23F5F1E8'/%3E%3Crect x='3' y='3' width='58' height='58' rx='11' fill='none' stroke='%23171614' stroke-width='2' stroke-opacity='0.18'/%3E%3Cpath d='M21 47V17h14c7.5 0 12 4.3 12 10.6 0 6.4-4.5 10.8-12 10.8h-7V47h-7zm7-14.6h6.4c3.6 0 5.6-1.7 5.6-4.8 0-3-2-4.6-5.6-4.6H28v9.4z' fill='%23C23B22'/%3E%3C/svg%3E">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Placable">
 <meta property="og:url" content="https://placable.in/">
 <meta property="og:title" content="Placable — Can you hire this role on this budget?">
-<meta property="og:description" content="Check hiring feasibility across 9 roles and 7 Indian cities with an instant budget slider, unverified estimates from search snippets, illustrative talent pools, and live open jobs.">
+<meta property="og:description" content="Check hiring feasibility across 9 roles and 7 Indian cities with an instant budget slider, unverified estimates from search snippets, and live open jobs.">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Placable — Can you hire this role on this budget?">
-<meta name="twitter:description" content="Interactive hiring feasibility planner for recruiters and hiring managers in India. Unverified estimates from search snippets, illustrative pools, and live open jobs.">
+<meta name="twitter:description" content="Interactive hiring feasibility planner for recruiters and hiring managers in India. Unverified estimates from search snippets, and live open jobs.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400;1,9..144,600&display=swap" rel="stylesheet">
@@ -649,7 +649,7 @@
   /* ── Stage Grid: Salary Band + Pool Dot Field ── */
   .stage-grid {
     display: grid;
-    grid-template-columns: 1.2fr 1fr;
+    grid-template-columns: 1fr;
     gap: 20px;
   }
 
@@ -963,7 +963,7 @@
   /* ── City comparison ── */
   .city-table-head {
     display: grid;
-    grid-template-columns: 32px 124px 1fr 68px 56px 76px;
+    grid-template-columns: 32px 124px 1fr 68px 56px;
     gap: 12px;
     padding: 0 12px 10px;
     border-bottom: 1px solid var(--rule);
@@ -986,7 +986,7 @@
   .city-row {
     width: 100%;
     display: grid;
-    grid-template-columns: 32px 124px 1fr 68px 56px 76px;
+    grid-template-columns: 32px 124px 1fr 68px 56px;
     gap: 12px;
     align-items: center;
     padding: 11px 12px;
@@ -1048,6 +1048,7 @@
   }
 
   .city-bar-fill {
+    display: block;
     height: 100%;
     border-radius: 999px;
     background: rgba(23, 22, 20, 0.35);
@@ -1618,14 +1619,14 @@
         <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>
         Illustrative assumptions
       </h3>
-      <p>Candidate pool sizes and city score caps are illustrative demo assumptions. Pool sizes do not enter the score and never change with budget.</p>
+      <p>City score caps are illustrative demo assumptions, not measured data.</p>
     </div>
     <div>
       <h3>
         <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M6.3 17.7a8 8 0 1 1 11.4 0"/><path d="M9.2 14.8a4 4 0 1 1 5.6 0"/></svg>
-        Live open jobs
+        Recent open jobs
       </h3>
-      <p>Current job listings are fetched from Google Jobs via <code>/api/jobs</code> (debounced on role or city change). Budget adjustments never trigger extra job lookups.</p>
+      <p>Job listings come from Google Jobs, load only when you ask, and may be up to a week old.</p>
     </div>
     <div class="footer-bottom">
       <span>Placable · Independent hiring feasibility planner</span>
@@ -1647,7 +1648,6 @@ const DEFAULT_STATE = {
 const SLIDER_MIN = 2;
 const SLIDER_MAX = 80;
 const DOT_GRID_COUNT = 100;
-const JOBS_DEBOUNCE_MS = 450;
 
 const hasFullDom =
   typeof window !== 'undefined' &&
@@ -1666,7 +1666,6 @@ const state = {
 };
 
 let activeJobsRequestId = 0;
-let jobsDebounceTimer = null;
 let jobsAbortController = null;
 const jobsCache = new Map();
 let scoreAnimFrame = null;
@@ -1732,16 +1731,11 @@ function getRoleCitiesComparison(role, salary) {
   const roleData = DATA[role];
   const rows = Object.entries(roleData.cities).map(([cityName, data]) => ({
     city: cityName,
-    pool: data.pool,
     scoreCapPct: Math.round(data.scoreCap * 100),
     score: calculateScore(salary, data),
   }));
   rows.sort((a, b) => (b.score - a.score) || a.city.localeCompare(b.city));
   return rows;
-}
-
-function getMaxPoolForRole(role) {
-  return Math.max(...Object.values(DATA[role].cities).map((c) => c.pool));
 }
 
 function buildRecommendations(role, city, salary, cityData, score, allCities) {
@@ -1777,7 +1771,7 @@ function buildRecommendations(role, city, salary, cityData, score, allCities) {
   recos.push({
     icon: 'search',
     title: 'Validate against real requirements',
-    text: 'Check seniority, niche skills, and notice-period expectations. Pool sizes and city score caps are illustrative assumptions.',
+    text: 'Check seniority, niche skills, and notice-period expectations. City score caps are illustrative assumptions.',
   });
 
   return recos;
@@ -1789,15 +1783,6 @@ function buildDialData(score, scoreCapPct) {
   const dashOffset = circumference - (score / 100) * circumference;
   const capAngle = (scoreCapPct / 100) * 360 - 90;
   return { radius, circumference, dashOffset, capAngle };
-}
-
-function buildPoolDotsHtml(pool, maxPool) {
-  const filledCount = Math.max(1, Math.round((pool / maxPool) * DOT_GRID_COUNT));
-  let out = '';
-  for (let i = 0; i < DOT_GRID_COUNT; i++) {
-    out += `<span class="pool-dot${i < filledCount ? ' filled' : ''}" aria-hidden="true"></span>`;
-  }
-  return out;
 }
 
 function buildCityRowsHtml(allCities, selectedCity, currentScore) {
@@ -1818,7 +1803,7 @@ function buildCityRowsHtml(allCities, selectedCity, currentScore) {
         class="city-row${isSelected ? ' is-selected' : ''}"
         data-city="${escapeHtml(c.city)}"
         aria-pressed="${isSelected ? 'true' : 'false'}"
-        aria-label="${escapeHtml(c.city)}: score ${c.score} out of 100, illustrative pool ${c.pool.toLocaleString('en-IN')}${isSelected ? ', selected' : ''}">
+        aria-label="${escapeHtml(c.city)}: score ${c.score} out of 100${isSelected ? ', selected' : ''}">
         <span class="city-rank">${String(idx + 1).padStart(2, '0')}</span>
         <span class="city-name">${isSelected ? '<span class="city-selected-dot" aria-hidden="true"></span>' : ''}${escapeHtml(c.city)}</span>
         <span class="city-bar-track" aria-hidden="true">
@@ -1827,7 +1812,6 @@ function buildCityRowsHtml(allCities, selectedCity, currentScore) {
         </span>
         <span class="city-score">${c.score}/100</span>
         <span class="city-delta ${deltaCls}">${deltaText}</span>
-        <span class="city-pool">${c.pool.toLocaleString('en-IN')}</span>
       </button>`;
   }).join('');
 }
@@ -1868,16 +1852,12 @@ function buildSalaryGeometry(salary, band) {
 function renderResults(role, city, salary) {
   const cityData = getBenchmark(role, city);
   const score = calculateScore(salary, cityData);
-  const pool = cityData.pool;
   const scoreCapPct = Math.round(cityData.scoreCap * 100);
   const [mMin, mMid, mMax] = cityData.salary;
   const isSourced = cityData.status === 'live';
   const verdict = getVerdict(score);
 
   const allCities = getRoleCitiesComparison(role, salary);
-  const maxPool = getMaxPoolForRole(role);
-  const approxPerDot = Math.max(1, Math.round(maxPool / DOT_GRID_COUNT));
-  const topCityName = Object.entries(DATA[role].cities).find(([, d]) => d.pool === maxPool)?.[0] || city;
 
   const { circumference, dashOffset, capAngle } = buildDialData(score, scoreCapPct);
   const { salaryPct, midPct, labelPct } = buildSalaryGeometry(salary, cityData.salary);
@@ -1888,7 +1868,7 @@ function renderResults(role, city, salary) {
   const isAtCap = score >= scoreCapPct;
   const existingJobsHtml = hasFullDom && document.getElementById('live-jobs-container')
     ? document.getElementById('live-jobs-container').outerHTML
-    : `<div id="live-jobs-container" class="jobs-state">${iconSvg('briefcase', 'icon icon-sm')}<span>Live listings will load shortly for ${escapeHtml(role)} in ${escapeHtml(city)}.</span></div>`;
+    : `<div id="live-jobs-container" class="jobs-state">${iconSvg('briefcase', 'icon icon-sm')}<span>Open jobs for ${escapeHtml(role)} in ${escapeHtml(city)}.</span></div>`;
 
   if (scoreSlotEl) {
     scoreSlotEl.innerHTML = `
@@ -1966,33 +1946,13 @@ function renderResults(role, city, salary) {
         </div>
       </section>
 
-      <!-- Honest talent-pool dot field (changes only with role or city, never budget) -->
-      <article class="card pool-card" aria-label="Illustrative talent pool">
-        <div>
-          <div class="card-head">
-            <span class="card-title">Talent pool size</span>
-            <span class="tag illustrative">Illustrative only</span>
-          </div>
-          <div class="pool-metric">
-            <div class="pool-count" id="pool-count">${pool.toLocaleString('en-IN')}</div>
-            <div class="pool-city-note" id="pool-city-note">in ${escapeHtml(city)}<br>max ${maxPool.toLocaleString('en-IN')} (${escapeHtml(topCityName)})</div>
-          </div>
-          <div class="dot-field" id="dot-field" role="img" aria-label="Illustrative talent pool of ${pool.toLocaleString('en-IN')} relative to ${maxPool.toLocaleString('en-IN')} in ${escapeHtml(topCityName)}. Does not change with budget.">
-            ${buildPoolDotsHtml(pool, maxPool)}
-          </div>
-        </div>
-        <p class="pool-caption" id="pool-caption">
-          Each filled dot ≈ <strong>${approxPerDot.toLocaleString('en-IN')}</strong> illustrative profiles relative to ${escapeHtml(topCityName)}.
-          <strong>Budget does not change pool size</strong> — pool counts are demo assumptions and do not enter the score.
-        </p>
-      </article>
     </div>
 
     <!-- City comparison -->
     <section class="card" aria-label="Compare cities at current budget">
       <div class="card-head">
         <span class="card-title" id="cities-card-title">City comparison at ₹${salary} LPA</span>
-        <span class="tag illustrative">Pool &amp; cap illustrative</span>
+        <span class="tag illustrative">Cap illustrative</span>
       </div>
       <div class="city-table-head" aria-hidden="true">
         <span class="col-rank">#</span>
@@ -2000,14 +1960,12 @@ function renderResults(role, city, salary) {
         <span class="col-bar">Score (tick = illustrative cap)</span>
         <span class="align-right">Score</span>
         <span class="align-right col-delta">vs city</span>
-        <span class="align-right">Pool*</span>
       </div>
       <div class="city-list" id="city-list">
         ${buildCityRowsHtml(allCities, city, score)}
       </div>
       <div class="city-hint">
         <span>Select any city to switch your analysis.</span>
-        <span>*Illustrative pool count (does not enter score).</span>
       </div>
     </section>
 
@@ -2023,10 +1981,10 @@ function renderResults(role, city, salary) {
         </div>
       </section>
 
-      <section class="card" aria-label="Live open jobs">
+      <section class="card" aria-label="Recent open jobs">
         <div class="card-head">
-          <span class="card-title" id="jobs-card-title">Live open jobs — ${escapeHtml(role)} in ${escapeHtml(city)}</span>
-          <span class="tag live">Live · Google Jobs</span>
+          <span class="card-title" id="jobs-card-title">Recent open jobs — ${escapeHtml(role)} in ${escapeHtml(city)}</span>
+          <span class="tag live">Google Jobs</span>
         </div>
         ${existingJobsHtml}
       </section>
@@ -2084,7 +2042,6 @@ function updateResultsInPlace(role, city, salary, { poolChanged, roleOrCityChang
 
   const cityData = getBenchmark(role, city);
   const score = calculateScore(salary, cityData);
-  const pool = cityData.pool;
   const scoreCapPct = Math.round(cityData.scoreCap * 100);
   const [mMin, mMid, mMax] = cityData.salary;
   const isSourced = cityData.status === 'live';
@@ -2122,31 +2079,6 @@ function updateResultsInPlace(role, city, salary, { poolChanged, roleOrCityChang
   document.getElementById('fact-mid').textContent = `₹${mMid} LPA`;
   document.getElementById('fact-cap').textContent = String(scoreCapPct);
 
-  // Talent-pool dot field: ONLY updated when role or city actually changes (never on budget drag)
-  if (poolChanged) {
-    const maxPool = getMaxPoolForRole(role);
-    const approxPerDot = Math.max(1, Math.round(maxPool / DOT_GRID_COUNT));
-    const topCityName = Object.entries(DATA[role].cities).find(([, d]) => d.pool === maxPool)?.[0] || city;
-    const filledCount = Math.max(1, Math.round((pool / maxPool) * DOT_GRID_COUNT));
-
-    document.getElementById('pool-count').textContent = pool.toLocaleString('en-IN');
-    document.getElementById('pool-city-note').innerHTML =
-      `in ${escapeHtml(city)}<br>max ${maxPool.toLocaleString('en-IN')} (${escapeHtml(topCityName)})`;
-
-    const dotField = document.getElementById('dot-field');
-    dotField.setAttribute(
-      'aria-label',
-      `Illustrative talent pool of ${pool.toLocaleString('en-IN')} relative to ${maxPool.toLocaleString('en-IN')} in ${topCityName}. Does not change with budget.`
-    );
-    const dots = dotField.querySelectorAll('.pool-dot');
-    dots.forEach((dot, i) => {
-      dot.classList.toggle('filled', i < filledCount);
-    });
-
-    document.getElementById('pool-caption').innerHTML =
-      `Each filled dot ≈ <strong>${approxPerDot.toLocaleString('en-IN')}</strong> illustrative profiles relative to ${escapeHtml(topCityName)}. <strong>Budget does not change pool size</strong> — pool counts are demo assumptions and do not enter the score.`;
-  }
-
   // Salary band
   document.getElementById('salary-card-title').textContent = isSourced ? 'Unverified estimate from search snippets' : 'Illustrative salary benchmark';
   const sourceTag = document.getElementById('salary-source-tag');
@@ -2178,7 +2110,7 @@ function updateResultsInPlace(role, city, salary, { poolChanged, roleOrCityChang
 
   // Jobs card title
   if (roleOrCityChanged) {
-    document.getElementById('jobs-card-title').textContent = `Live open jobs — ${role} in ${city}`;
+    document.getElementById('jobs-card-title').textContent = `Recent open jobs — ${role} in ${city}`;
   }
 
   state.mountedRole = role;
@@ -2343,10 +2275,6 @@ function scheduleLiveJobsFetch(role, city, { immediate = false } = {}) {
   const container = document.getElementById('live-jobs-container');
   const cacheKey = `${role}::${city}`;
 
-  if (jobsDebounceTimer) {
-    clearTimeout(jobsDebounceTimer);
-    jobsDebounceTimer = null;
-  }
   if (jobsAbortController) {
     jobsAbortController.abort();
     jobsAbortController = null;
@@ -2359,16 +2287,19 @@ function scheduleLiveJobsFetch(role, city, { immediate = false } = {}) {
     return;
   }
 
-  if (container) {
-    container.className = 'jobs-state';
-    container.innerHTML = `<span class="jobs-spinner" aria-hidden="true"></span><span>${immediate ? 'Fetching live listings' : 'Waiting to fetch live listings'} for ${escapeHtml(role)} in ${escapeHtml(city)}…</span>`;
+  // Listings load only on request, to protect the search quota.
+  if (!immediate) {
+    activeJobsRequestId++;
+    if (container) {
+      container.className = 'jobs-state';
+      container.innerHTML = `<button type="button" class="retry-btn" id="jobs-load-btn">${iconSvg('search', 'icon icon-sm')} Show open jobs</button>`;
+      const loadBtn = document.getElementById('jobs-load-btn');
+      if (loadBtn) loadBtn.addEventListener('click', () => scheduleLiveJobsFetch(role, city, { immediate: true }));
+    }
+    return;
   }
 
-  const delay = immediate ? 0 : JOBS_DEBOUNCE_MS;
-  jobsDebounceTimer = setTimeout(() => {
-    jobsDebounceTimer = null;
-    fetchLiveJobs(role, city);
-  }, delay);
+  fetchLiveJobs(role, city);
 }
 
 async function fetchLiveJobs(role, city) {
@@ -2482,13 +2413,13 @@ async function loadBenchmarks() {
 
     benchmarksLoaded = true;
     badge.classList.toggle('sourced', sourcedCount > 0);
-    badgeText.textContent = `Salary data updated ${updatedDate} · ${sourcedCount}/${total} Unverified estimate from search snippets`;
+    badgeText.textContent = `Salary data updated ${updatedDate} · ${sourcedCount} of ${total} estimated from search snippets, unverified`;
 
     if (footerNote) {
-      footerNote.textContent = `Salary bands updated ${updatedDate} (${sourcedCount}/${total}: Unverified estimate from search snippets via AmbitionBox / Glassdoor). The remaining ${fallbackCount} use illustrative defaults.`;
+      footerNote.textContent = `Salary bands updated ${updatedDate} (${sourcedCount} of ${total} estimated from AmbitionBox / Glassdoor search snippets, unverified). The remaining ${fallbackCount} use illustrative defaults.`;
     }
     if (footerUpdated) {
-      footerUpdated.textContent = `Salary data updated ${updatedDate} · ${sourcedCount}/${total} Unverified estimate from search snippets`;
+      footerUpdated.textContent = `Salary data updated ${updatedDate} · ${sourcedCount} of ${total} estimated from search snippets, unverified`;
     }
 
     updateSliderChrome(state.role, state.city, state.salary);
@@ -2569,7 +2500,7 @@ if (hasFullDom) {
   updateModePill();
   updateSliderChrome(state.role, state.city, state.salary);
   renderResults(state.role, state.city, state.salary);
-  scheduleLiveJobsFetch(state.role, state.city, { immediate: true });
+  scheduleLiveJobsFetch(state.role, state.city);
   loadBenchmarks();
   setupCopyLink();
 
