@@ -1,7 +1,7 @@
 {
   "name": "talent-supply-index-mcp",
-  "version": "0.3.0",
-  "description": "Local stdio MCP server for Indian hiring feasibility scoring with refreshed salary benchmarks and optional live Google Jobs lookup",
+  "version": "0.4.0",
+  "description": "MCP server that compares a hiring budget with reported average salaries for roles in Indian cities, with sources and optional live Google Jobs lookup",
   "mcpName": "io.github.shubhaditya-max/talent-supply-index",
   "bin": {
     "talent-supply-index-mcp": "mcp/server.mjs"

@@ -38,7 +38,7 @@ function makeErrorResult(message) {
 }
 
 function createServer() {
-  const server = new McpServer({ name: 'talent-supply-index', version: '0.3.0' });
+  const server = new McpServer({ name: 'talent-supply-index', version: '0.4.0' });
 
   server.registerTool('list_roles_and_cities', {
     description: 'List supported roles and Indian cities.',
