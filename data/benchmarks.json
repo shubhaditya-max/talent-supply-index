@@ -1,77 +1,41 @@
 {
-  "updated_at": "2026-12-23T18:40:27.088Z",
-  "source": "Public Indian salary benchmarks (AmbitionBox / Glassdoor via SerpApi)",
+  "updated_at": "2026-12-25T06:07:12.523Z",
   "roles": {
     "Machine Learning Engineer": {
       "cities": {
         "Bangalore": {
-          "salary": [
-            13,
-            33,
-            43
-          ],
-          "scoreCap": 0.9,
-          "status": "live",
-          "source_url": "https://www.glassdoor.co.in/Salaries/bangalore-machine-learning-engineer-salary-SRCH_IL.0,9_IM1091_KO10,35.htm"
+          "average": 14.3,
+          "source_title": "Machine Learning Engineer salaries in Bengaluru by 2600 ...",
+          "source_url": "https://www.ambitionbox.com/profile/machine-learning-engineer-salary/bengaluru-location"
         },
         "Hyderabad": {
-          "salary": [
-            13,
-            20,
-            70
-          ],
-          "scoreCap": 0.85,
-          "status": "live",
+          "average": 13.2,
+          "source_title": "Machine Learning Engineer salaries in Hyderabad by ...",
           "source_url": "https://www.ambitionbox.com/profile/machine-learning-engineer-salary/hyderabad-location"
         },
         "Pune": {
-          "salary": [
-            6,
-            20,
-            29
-          ],
-          "scoreCap": 0.6,
-          "status": "live",
+          "average": 10.5,
+          "source_title": "Machine Learning Engineer salaries in Pune (Updated 2026)",
           "source_url": "https://www.ambitionbox.com/profile/machine-learning-engineer-salary/pune-location"
         },
         "Delhi NCR": {
-          "salary": [
-            12,
-            14,
-            19
-          ],
-          "scoreCap": 0.75,
-          "status": "live",
-          "source_url": "https://www.glassdoor.co.in/Salaries/machine-learning-engineer-salary-SRCH_KO0,25.htm"
+          "average": 12.1,
+          "source_title": "Machine Learning Engineer salaries in New Delhi by 400 ...",
+          "source_url": "https://www.ambitionbox.com/profile/machine-learning-engineer-salary/new-delhi-location"
         },
         "Mumbai": {
-          "salary": [
-            4,
-            11,
-            52
-          ],
-          "scoreCap": 0.7,
-          "status": "live",
-          "source_url": "https://www.glassdoor.co.in/Salaries/mumbai-machine-learning-engineer-salary-SRCH_IL.0,6_IM1070_KO7,32.htm"
+          "average": 11.3,
+          "source_title": "Machine Learning Engineer salaries in Mumbai by 600 ...",
+          "source_url": "https://www.ambitionbox.com/profile/machine-learning-engineer-salary/mumbai-location"
         },
         "Chennai": {
-          "salary": [
-            4,
-            10,
-            15
-          ],
-          "scoreCap": 0.65,
-          "status": "live",
+          "average": 11.1,
+          "source_title": "Machine Learning Engineer salaries in Chennai by 600 ...",
           "source_url": "https://www.ambitionbox.com/profile/machine-learning-engineer-salary/chennai-location"
         },
         "Kolkata": {
-          "salary": [
-            15,
-            26,
-            45
-          ],
-          "scoreCap": 0.45,
-          "status": "fallback",
+          "average": 8,
+          "source_title": "Machine Learning Engineer salaries in Kolkata by 100 ...",
           "source_url": "https://www.ambitionbox.com/profile/machine-learning-engineer-salary/kolkata-location"
         }
       }
@@ -79,147 +43,67 @@
     "Backend Engineer (Node.js)": {
       "cities": {
         "Bangalore": {
-          "salary": [
-            25,
-            27,
-            35
-          ],
-          "scoreCap": 0.95,
-          "status": "live",
-          "source_url": "https://www.ambitionbox.com/jobs/nodedotjs-back-end-engineer-jobs-skiprf-vPhhmHfxPj"
-        },
-        "Hyderabad": {
-          "salary": [
-            10,
-            20,
-            36
-          ],
-          "scoreCap": 0.92,
-          "status": "fallback",
-          "source_url": "https://www.ambitionbox.com/jobs/senior-backend-engineer-jobs-in-hyderabad-prfloc"
+          "average": 8.7,
+          "source_title": "Node JS Developer salaries in Bengaluru (Updated 2026)",
+          "source_url": "https://www.ambitionbox.com/profile/node-js-developer-salary/bengaluru-location"
         },
         "Pune": {
-          "salary": [
-            10,
-            20,
-            36
-          ],
-          "scoreCap": 0.9,
-          "status": "fallback",
-          "source_url": "https://www.ambitionbox.com/jobs/senior-backend-engineer-jobs-in-pune-prfloc"
+          "average": 6.5,
+          "source_title": "Node JS Developer salaries in Pune (Updated 2026)",
+          "source_url": "https://www.ambitionbox.com/profile/node-js-developer-salary/pune-location"
         },
         "Delhi NCR": {
-          "salary": [
-            12,
-            22,
-            40
-          ],
-          "scoreCap": 0.92,
-          "status": "fallback",
-          "source_url": "https://www.ambitionbox.com/jobs/mysql-node-js-backend-developer-jobs-skiprf-vgLmHfkhm"
+          "average": 6.2,
+          "source_title": "Node JS Developer salaries in New Delhi (Updated 2026)",
+          "source_url": "https://www.ambitionbox.com/profile/node-js-developer-salary/new-delhi-location"
         },
         "Mumbai": {
-          "salary": [
-            14,
-            25,
-            44
-          ],
-          "scoreCap": 0.88,
-          "status": "fallback",
-          "source_url": "https://www.ambitionbox.com/jobs/6-7-year-experience-node-js-backend-developer-jobs-yexpprf-o2lPklQN"
-        },
-        "Chennai": {
-          "salary": [
-            10,
-            20,
-            36
-          ],
-          "scoreCap": 0.88,
-          "status": "fallback",
-          "source_url": "https://www.glassdoor.co.in/Job/jobs.htm?sc.occupationParam=Backend+Developer+%28Node+JS%29&sc.locationSeoString=Chennai&locId=2833209&locT=C"
+          "average": 7.4,
+          "source_title": "Node JS Developer salaries in Mumbai (Updated 2026)",
+          "source_url": "https://www.ambitionbox.com/profile/node-js-developer-salary/mumbai-location"
         },
         "Kolkata": {
-          "salary": [
-            8,
-            16,
-            28
-          ],
-          "scoreCap": 0.75,
-          "status": "fallback",
-          "source_url": "https://www.ambitionbox.com/jobs/node-js-backend-developer-jobs-in-bengaluru-prfloc"
+          "average": 7,
+          "source_title": "Node JS Developer salaries in Kolkata (Updated 2026)",
+          "source_url": "https://www.ambitionbox.com/profile/node-js-developer-salary/kolkata-location"
         }
       }
     },
     "Product Manager": {
       "cities": {
         "Bangalore": {
-          "salary": [
-            17,
-            42,
-            50
-          ],
-          "scoreCap": 0.85,
-          "status": "live",
+          "average": 25.1,
+          "source_title": "Product Manager salaries in Bengaluru (Updated 2026)",
           "source_url": "https://www.ambitionbox.com/profile/product-manager-salary/bengaluru-location"
         },
-        "Delhi NCR": {
-          "salary": [
-            12,
-            23,
-            26
-          ],
-          "scoreCap": 0.83,
-          "status": "live",
-          "source_url": "https://www.ambitionbox.com/profile/product-manager-salary/new-delhi-location"
-        },
-        "Mumbai": {
-          "salary": [
-            18,
-            20,
-            23
-          ],
-          "scoreCap": 0.8,
-          "status": "live",
-          "source_url": "https://www.ambitionbox.com/profile/product-manager-salary/mumbai-location"
-        },
         "Hyderabad": {
-          "salary": [
-            2,
-            37,
-            41
-          ],
-          "scoreCap": 0.78,
-          "status": "live",
+          "average": 25.1,
+          "source_title": "Product Manager salaries in Hyderabad (Updated 2026)",
           "source_url": "https://www.ambitionbox.com/profile/product-manager-salary/hyderabad-location"
         },
         "Pune": {
-          "salary": [
-            3,
-            24,
-            32
-          ],
-          "scoreCap": 0.72,
-          "status": "live",
+          "average": 24,
+          "source_title": "Product Manager salaries in Pune (Updated 2026)",
           "source_url": "https://www.ambitionbox.com/profile/product-manager-salary/pune-location"
         },
+        "Delhi NCR": {
+          "average": 22.8,
+          "source_title": "Product Manager salaries in New Delhi (Updated 2026)",
+          "source_url": "https://www.ambitionbox.com/profile/product-manager-salary/new-delhi-location"
+        },
+        "Mumbai": {
+          "average": 22.3,
+          "source_title": "Product Manager salaries in Mumbai (Updated 2026)",
+          "source_url": "https://www.ambitionbox.com/profile/product-manager-salary/mumbai-location"
+        },
         "Chennai": {
-          "salary": [
-            3,
-            23,
-            26
-          ],
-          "scoreCap": 0.68,
-          "status": "live",
+          "average": 24.3,
+          "source_title": "Product Manager salaries in Chennai (Updated 2026)",
           "source_url": "https://www.ambitionbox.com/profile/product-manager-salary/chennai-location"
         },
         "Kolkata": {
-          "salary": [
-            16,
-            21,
-            31
-          ],
-          "scoreCap": 0.5,
-          "status": "live",
+          "average": 21.7,
+          "source_title": "Product Manager salaries in Kolkata (Updated 2026)",
           "source_url": "https://www.ambitionbox.com/profile/product-manager-salary/kolkata-location"
         }
       }
@@ -227,73 +111,38 @@
     "Data Scientist": {
       "cities": {
         "Bangalore": {
-          "salary": [
-            11,
-            17,
-            27
-          ],
-          "scoreCap": 0.9,
-          "status": "live",
+          "average": 16.8,
+          "source_title": "Data Scientist salaries in Bengaluru (Updated 2026)",
           "source_url": "https://www.ambitionbox.com/profile/data-scientist-salary/bengaluru-location"
         },
         "Hyderabad": {
-          "salary": [
-            14,
-            18,
-            23
-          ],
-          "scoreCap": 0.87,
-          "status": "live",
+          "average": 16.4,
+          "source_title": "Data Scientist salaries in Hyderabad (Updated 2026)",
           "source_url": "https://www.ambitionbox.com/profile/data-scientist-salary/hyderabad-location"
         },
+        "Pune": {
+          "average": 15.4,
+          "source_title": "Data Scientist salaries in Pune (Updated 2026)",
+          "source_url": "https://www.ambitionbox.com/profile/data-scientist-salary/pune-location"
+        },
         "Delhi NCR": {
-          "salary": [
-            16,
-            24,
-            27
-          ],
-          "scoreCap": 0.84,
-          "status": "live",
+          "average": 16.4,
+          "source_title": "Data Scientist salaries in New Delhi (Updated 2026)",
           "source_url": "https://www.ambitionbox.com/profile/data-scientist-salary/new-delhi-location"
         },
         "Mumbai": {
-          "salary": [
-            16,
-            28,
-            32
-          ],
-          "scoreCap": 0.8,
-          "status": "live",
+          "average": 16.3,
+          "source_title": "Data Scientist salaries in Mumbai (Updated 2026)",
           "source_url": "https://www.ambitionbox.com/profile/data-scientist-salary/mumbai-location"
         },
-        "Pune": {
-          "salary": [
-            10,
-            15,
-            19
-          ],
-          "scoreCap": 0.78,
-          "status": "live",
-          "source_url": "https://www.ambitionbox.com/profile/data-scientist-salary/pune-location"
-        },
         "Chennai": {
-          "salary": [
-            14,
-            19,
-            23
-          ],
-          "scoreCap": 0.72,
-          "status": "live",
+          "average": 16.1,
+          "source_title": "Data Scientist salaries in Chennai (Updated 2026)",
           "source_url": "https://www.ambitionbox.com/profile/data-scientist-salary/chennai-location"
         },
         "Kolkata": {
-          "salary": [
-            12,
-            17,
-            31
-          ],
-          "scoreCap": 0.55,
-          "status": "live",
+          "average": 15.2,
+          "source_title": "Data Scientist salaries in Kolkata (Updated 2026)",
           "source_url": "https://www.ambitionbox.com/profile/data-scientist-salary/kolkata-location"
         }
       }
@@ -301,221 +150,106 @@
     "DevOps / SRE": {
       "cities": {
         "Bangalore": {
-          "salary": [
-            2,
-            7,
-            18
-          ],
-          "scoreCap": 0.88,
-          "status": "live",
-          "source_url": "https://www.ambitionbox.com/jobs/sre-devops-engineer-jobs-in-bengaluru-prfloc"
+          "average": 9.2,
+          "source_title": "Devops Engineer salaries in Bengaluru (Updated 2026)",
+          "source_url": "https://www.ambitionbox.com/profile/devops-engineer-salary/bengaluru-location"
         },
         "Hyderabad": {
-          "salary": [
-            13,
-            15,
-            25
-          ],
-          "scoreCap": 0.84,
-          "status": "live",
-          "source_url": "https://www.ambitionbox.com/jobs/devops-sre-engineer-jobs-in-hyderabad-prfloc"
-        },
-        "Delhi NCR": {
-          "salary": [
-            9,
-            13,
-            16
-          ],
-          "scoreCap": 0.84,
-          "status": "live",
-          "source_url": "https://www.ambitionbox.com/jobs/13-14-year-experience-devops-and-sre-engineer-jobs-yexpprf-yur5MkSN"
-        },
-        "Mumbai": {
-          "salary": [
-            7,
-            10,
-            13
-          ],
-          "scoreCap": 0.8,
-          "status": "live",
-          "source_url": "https://www.ambitionbox.com/jobs/13-14-year-experience-sre-devops-engineer-jobs-yexpprf-AWs6nQK9"
+          "average": 8.8,
+          "source_title": "Devops Engineer salaries in Hyderabad (Updated 2026)",
+          "source_url": "https://www.ambitionbox.com/profile/devops-engineer-salary/hyderabad-location"
         },
         "Pune": {
-          "salary": [
-            11,
-            25,
-            29
-          ],
-          "scoreCap": 0.82,
-          "status": "live",
-          "source_url": "https://www.ambitionbox.com/jobs/sre-devops-engineer-jobs-in-pune-prfloc"
+          "average": 8.8,
+          "source_title": "Devops Engineer salaries in Pune (Updated 2026)",
+          "source_url": "https://www.ambitionbox.com/profile/devops-engineer-salary/pune-location"
+        },
+        "Delhi NCR": {
+          "average": 8.2,
+          "source_title": "Devops Engineer salaries in New Delhi (Updated 2026)",
+          "source_url": "https://www.ambitionbox.com/profile/devops-engineer-salary/new-delhi-location"
+        },
+        "Mumbai": {
+          "average": 8.6,
+          "source_title": "Devops Engineer salaries in Mumbai (Updated 2026)",
+          "source_url": "https://www.ambitionbox.com/profile/devops-engineer-salary/mumbai-location"
         },
         "Chennai": {
-          "salary": [
-            7,
-            9,
-            12
-          ],
-          "scoreCap": 0.76,
-          "status": "live",
-          "source_url": "https://www.ambitionbox.com/jobs/devops-sre-engineer-jobs-in-chennai-prfloc"
+          "average": 8.3,
+          "source_title": "Devops Engineer salaries in Chennai (Updated 2026)",
+          "source_url": "https://www.ambitionbox.com/profile/devops-engineer-salary/chennai-location"
         },
         "Kolkata": {
-          "salary": [
-            5,
-            8,
-            28
-          ],
-          "scoreCap": 0.58,
-          "status": "live",
-          "source_url": "https://www.ambitionbox.com/jobs/devops-software-engineer-jobs-in-kolkata-prfloc"
+          "average": 7.8,
+          "source_title": "Devops Engineer salaries in Kolkata (Updated 2026)",
+          "source_url": "https://www.ambitionbox.com/profile/devops-engineer-salary/kolkata-location"
         }
       }
     },
     "Frontend Engineer (React)": {
       "cities": {
         "Bangalore": {
-          "salary": [
-            9,
-            11,
-            14
-          ],
-          "scoreCap": 0.95,
-          "status": "live",
-          "source_url": "https://www.ambitionbox.com/jobs/front-end-engineer-jobs-in-bengaluru-prfloc"
+          "average": 6.8,
+          "source_title": "React Developer salaries in Bengaluru (Updated 2026)",
+          "source_url": "https://www.ambitionbox.com/profile/react-developer-salary/bengaluru-location"
         },
         "Hyderabad": {
-          "salary": [
-            25,
-            27,
-            30
-          ],
-          "scoreCap": 0.93,
-          "status": "live",
-          "source_url": "https://www.ambitionbox.com/jobs/reactdotjs-front-end-engineer-jobs-in-hyderabad-skiprfloc-UAVJL9KdWC"
+          "average": 6.2,
+          "source_title": "React Developer salaries in Hyderabad (Updated 2026)",
+          "source_url": "https://www.ambitionbox.com/profile/react-developer-salary/hyderabad-location"
         },
         "Pune": {
-          "salary": [
-            19,
-            21,
-            24
-          ],
-          "scoreCap": 0.92,
-          "status": "live",
-          "source_url": "https://www.ambitionbox.com/jobs/reactdotjs-lead-frontend-engineer-jobs-in-pune-skiprfloc-AH3IsRQn1J"
-        },
-        "Delhi NCR": {
-          "salary": [
-            35,
-            38,
-            41
-          ],
-          "scoreCap": 0.93,
-          "status": "live",
-          "source_url": "https://www.glassdoor.co.in/Salaries/frontend-engineer-react-js-salary-SRCH_KO0,26.htm"
-        },
-        "Mumbai": {
-          "salary": [
-            8,
-            12,
-            15
-          ],
-          "scoreCap": 0.9,
-          "status": "live",
-          "source_url": "https://www.ambitionbox.com/jobs/front-end-engineer-jobs-in-mumbai-prfloc"
+          "average": 6.1,
+          "source_title": "React Developer salaries in Pune (Updated 2026)",
+          "source_url": "https://www.ambitionbox.com/profile/react-developer-salary/pune-location"
         },
         "Chennai": {
-          "salary": [
-            4,
-            6,
-            22
-          ],
-          "scoreCap": 0.88,
-          "status": "live",
-          "source_url": "https://www.ambitionbox.com/jobs/front-end-engineer-jobs-in-chennai-prfloc"
+          "average": 5.8,
+          "source_title": "React Developer salaries in Chennai (Updated 2026)",
+          "source_url": "https://www.ambitionbox.com/profile/react-developer-salary/chennai-location"
         },
         "Kolkata": {
-          "salary": [
-            5,
-            8,
-            11
-          ],
-          "scoreCap": 0.78,
-          "status": "live",
-          "source_url": "https://www.glassdoor.co.in/Salaries/frontend-engineer-react-js-salary-SRCH_KO0,26.htm"
+          "average": 5.5,
+          "source_title": "React Developer salaries in Kolkata (Updated 2026)",
+          "source_url": "https://www.ambitionbox.com/profile/react-developer-salary/kolkata-location"
         }
       }
     },
     "iOS Developer": {
       "cities": {
         "Bangalore": {
-          "salary": [
-            7,
-            10,
-            17
-          ],
-          "scoreCap": 0.8,
-          "status": "live",
+          "average": 10.1,
+          "source_title": "IOS Developer salaries in Bengaluru (Updated 2026)",
           "source_url": "https://www.ambitionbox.com/profile/ios-developer-salary/bengaluru-location"
         },
         "Hyderabad": {
-          "salary": [
-            9,
-            11,
-            14
-          ],
-          "scoreCap": 0.74,
-          "status": "live",
-          "source_url": "https://www.ambitionbox.com/profile/ios-developer-salary"
+          "average": 8.9,
+          "source_title": "IOS Developer salaries in Hyderabad (Updated 2026)",
+          "source_url": "https://www.ambitionbox.com/profile/ios-developer-salary/hyderabad-location"
         },
         "Pune": {
-          "salary": [
-            9,
-            11,
-            16
-          ],
-          "scoreCap": 0.72,
-          "status": "live",
+          "average": 9.1,
+          "source_title": "IOS Developer salaries in Pune (Updated 2026)",
           "source_url": "https://www.ambitionbox.com/profile/ios-developer-salary/pune-location"
         },
         "Delhi NCR": {
-          "salary": [
-            4,
-            9,
-            12
-          ],
-          "scoreCap": 0.76,
-          "status": "live",
+          "average": 7.7,
+          "source_title": "IOS Developer salaries in New Delhi (Updated 2026)",
           "source_url": "https://www.ambitionbox.com/profile/ios-developer-salary/new-delhi-location"
         },
         "Mumbai": {
-          "salary": [
-            8,
-            10,
-            13
-          ],
-          "scoreCap": 0.75,
-          "status": "live",
-          "source_url": "https://www.ambitionbox.com/profile/ios-developer-salary"
+          "average": 8.4,
+          "source_title": "IOS Developer salaries in Mumbai (Updated 2026)",
+          "source_url": "https://www.ambitionbox.com/profile/ios-developer-salary/mumbai-location"
         },
         "Chennai": {
-          "salary": [
-            10,
-            14,
-            25
-          ],
-          "scoreCap": 0.68,
-          "status": "live",
+          "average": 7.9,
+          "source_title": "IOS Developer salaries in Chennai (Updated 2026)",
           "source_url": "https://www.ambitionbox.com/profile/ios-developer-salary/chennai-location"
         },
         "Kolkata": {
-          "salary": [
-            8,
-            11,
-            15
-          ],
-          "scoreCap": 0.5,
-          "status": "live",
+          "average": 8.2,
+          "source_title": "IOS Developer salaries in Kolkata (Updated 2026)",
           "source_url": "https://www.ambitionbox.com/profile/ios-developer-salary/kolkata-location"
         }
       }
@@ -523,147 +257,47 @@
     "Sales Manager (B2B SaaS)": {
       "cities": {
         "Bangalore": {
-          "salary": [
-            4,
-            8,
-            11
-          ],
-          "scoreCap": 0.88,
-          "status": "live",
-          "source_url": "https://www.ambitionbox.com/jobs/inside-sales-b2b-sales-manager-jobs-skiprf-2VrYI1uQj"
-        },
-        "Delhi NCR": {
-          "salary": [
-            4,
-            20,
-            30
-          ],
-          "scoreCap": 0.9,
-          "status": "live",
-          "source_url": "https://www.ambitionbox.com/jobs/selling-b2b-sales-manager-jobs-skiprf-eHa56MUrRJ"
-        },
-        "Mumbai": {
-          "salary": [
-            9,
-            25,
-            30
-          ],
-          "scoreCap": 0.87,
-          "status": "live",
-          "source_url": "https://www.ambitionbox.com/jobs/saas-sales-b2b-sales-manager-jobs-skiprf-r1aCIzfei"
-        },
-        "Hyderabad": {
-          "salary": [
-            11,
-            20,
-            36
-          ],
-          "scoreCap": 0.82,
-          "status": "fallback",
-          "source_url": "https://www.ambitionbox.com/jobs/saas-b2b-sales-manager-jobs-in-hyderabad-skiprfloc-MVTnQrPJbyF"
-        },
-        "Pune": {
-          "salary": [
-            8,
-            10,
-            13
-          ],
-          "scoreCap": 0.8,
-          "status": "live",
-          "source_url": "https://www.ambitionbox.com/jobs/b2b-sales-manager-jobs-in-pune-prfloc"
-        },
-        "Chennai": {
-          "salary": [
-            4,
-            7,
-            30
-          ],
-          "scoreCap": 0.75,
-          "status": "live",
-          "source_url": "https://www.ambitionbox.com/jobs/saas-sales-b2b-sales-manager-jobs-skiprf-r1aCIzfei"
-        },
-        "Kolkata": {
-          "salary": [
-            9,
-            16,
-            28
-          ],
-          "scoreCap": 0.7,
-          "status": "fallback",
-          "source_url": "https://www.ambitionbox.com/jobs/saas-sales-manager-jobs-skiprf-pFsk3k"
+          "average": 11.8,
+          "source_title": "B2B Sales Manager salaries in Bengaluru (Updated 2026)",
+          "source_url": "https://www.ambitionbox.com/profile/b2b-sales-manager-salary/bengaluru-location"
         }
       }
     },
     "UI/UX Designer": {
       "cities": {
         "Bangalore": {
-          "salary": [
-            6,
-            9,
-            32
-          ],
-          "scoreCap": 0.92,
-          "status": "live",
+          "average": 9,
+          "source_title": "UI/UX Designer salaries in Bengaluru (Updated 2026)",
           "source_url": "https://www.ambitionbox.com/profile/ui-or-ux-designer-salary/bengaluru-location"
         },
-        "Delhi NCR": {
-          "salary": [
-            8,
-            10,
-            13
-          ],
-          "scoreCap": 0.9,
-          "status": "live",
-          "source_url": "https://www.ambitionbox.com/profile/ui-or-ux-designer-salary/new-delhi-location"
-        },
-        "Mumbai": {
-          "salary": [
-            5,
-            7,
-            10
-          ],
-          "scoreCap": 0.88,
-          "status": "live",
-          "source_url": "https://www.ambitionbox.com/profile/ui-or-ux-designer-salary/mumbai-location"
-        },
         "Hyderabad": {
-          "salary": [
-            7,
-            9,
-            12
-          ],
-          "scoreCap": 0.86,
-          "status": "live",
+          "average": 8.9,
+          "source_title": "UI/UX Designer salaries in Hyderabad (Updated 2026)",
           "source_url": "https://www.ambitionbox.com/profile/ui-or-ux-designer-salary/hyderabad-location"
         },
         "Pune": {
-          "salary": [
-            4,
-            7,
-            10
-          ],
-          "scoreCap": 0.84,
-          "status": "live",
+          "average": 7.5,
+          "source_title": "UI/UX Designer salaries in Pune (Updated 2026)",
           "source_url": "https://www.ambitionbox.com/profile/ui-or-ux-designer-salary/pune-location"
         },
+        "Delhi NCR": {
+          "average": 7.5,
+          "source_title": "UI/UX Designer salaries in New Delhi (Updated 2026)",
+          "source_url": "https://www.ambitionbox.com/profile/ui-or-ux-designer-salary/new-delhi-location"
+        },
+        "Mumbai": {
+          "average": 8,
+          "source_title": "UI/UX Designer salaries in Mumbai (Updated 2026)",
+          "source_url": "https://www.ambitionbox.com/profile/ui-or-ux-designer-salary/mumbai-location"
+        },
         "Chennai": {
-          "salary": [
-            3,
-            7,
-            18
-          ],
-          "scoreCap": 0.8,
-          "status": "live",
+          "average": 7.1,
+          "source_title": "UI/UX Designer salaries in Chennai (Updated 2026)",
           "source_url": "https://www.ambitionbox.com/profile/ui-or-ux-designer-salary/chennai-location"
         },
         "Kolkata": {
-          "salary": [
-            5,
-            7,
-            10
-          ],
-          "scoreCap": 0.7,
-          "status": "live",
+          "average": 7.2,
+          "source_title": "UI/UX Designer salaries in Kolkata (Updated 2026)",
           "source_url": "https://www.ambitionbox.com/profile/ui-or-ux-designer-salary/kolkata-location"
         }
       }

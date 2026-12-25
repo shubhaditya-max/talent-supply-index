@@ -1,173 +1,82 @@
 #!/usr/bin/env node
+// Records the average salary a role-and-city page reports. Nothing is estimated.
 import fs from 'node:fs/promises';
-import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import model from '../model.js';
 
-const { DATA } = model;
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const OUT_PATH = path.resolve(__dirname, '../data/benchmarks.json');
+const OUT = new URL('../data/benchmarks.json', import.meta.url);
+const CACHE = new URL('../.cache/serp/', import.meta.url);
 
-const apiKey = process.env.SERPAPI_API_KEY;
-if (!apiKey) {
-  console.error('Error: SERPAPI_API_KEY environment variable is required.');
-  process.exit(1);
-}
+// Job title used on salary pages, where it differs from our role name
+const TERMS = {
+  'Backend Engineer (Node.js)': 'Node.js Developer', 'DevOps / SRE': 'DevOps Engineer',
+  'Frontend Engineer (React)': 'React Developer', 'Sales Manager (B2B SaaS)': 'B2B Sales Manager',
+  'UI/UX Designer': 'UI UX Designer',
+};
+const TITLES = {
+  'Backend Engineer (Node.js)': 'Node[. ]?(js)? (Backend )?Developer',
+  'DevOps / SRE': 'DevOps Engineer', 'Frontend Engineer (React)': 'React(\\.?js)? Developer',
+  'iOS Developer': 'iOS Developer', 'Sales Manager (B2B SaaS)': 'B2B Sales Manager',
+  'UI/UX Designer': 'UI ?[/&]? ?UX Designer',
+};
+const CITY = { Bangalore: '(Bangalore|Bengaluru)', 'Delhi NCR': '(New Delhi|Delhi(.NCR)?)' };
 
-// Optional: pass --limit=3 to test on 3 pairs before spending 63 credits
-const limitArg = process.argv.find((a) => a.startsWith('--limit='));
-const MAX_CALLS = limitArg ? Number(limitArg.split('=')[1]) : Infinity;
-
-function extractLpaValues(text) {
-  if (!text) return [];
-  const values = [];
-
-  // Match patterns like "₹ 12.5 Lakhs", "15L", "22.0 LPA", "12 - 35 Lakhs"
-  const rangeRegex =
-    /(?:₹|INR|Rs\.?)?\s*(\d{1,2}(?:\.\d{1,2})?)\s*(?:L|Lakhs?|LPA)?\s*(?:-|to|–)\s*(?:₹|INR|Rs\.?)?\s*(\d{1,2}(?:\.\d{1,2})?)\s*(?:L\b|Lakhs?|LPA)/gi;
-  for (const match of text.matchAll(rangeRegex)) {
-    const low = parseFloat(match[1]);
-    const high = parseFloat(match[2]);
-    if (low >= 2 && low <= 150 && high >= low && high <= 200) {
-      values.push(low, high);
+export function pickAverage(results, role, city) {
+  const title = new RegExp(`^${TITLES[role] ?? role} salar(y|ies) in ${CITY[city] ?? city}\\b`, 'i');
+  const found = [];
+  for (const r of results) {
+    let url;
+    try { url = new URL(r.link); } catch { continue; }
+    const ambitionbox = /(^|\.)ambitionbox\.com$/.test(url.hostname) && url.pathname.startsWith('/profile/');
+    const glassdoor = /(^|\.)glassdoor\.co\.in$/.test(url.hostname) && url.pathname.startsWith('/Salaries/');
+    if (!(ambitionbox || glassdoor) || !title.test(r.title ?? '')) continue;
+    const m = (r.snippet ?? '').match(/average salary (?:for|of) [^₹]{0,90}₹\s*([\d,.]+)\s*(Lakhs?)?[^.]{0,20}?per year/i);
+    if (!m) continue;
+    const n = Number(m[1].replaceAll(',', ''));
+    const average = m[2] ? n : n / 100000;
+    if (average >= 1 && average <= 200) {
+      found.push({ average, source_title: r.title, source_url: r.link, rank: ambitionbox ? 0 : 1 });
     }
   }
-
-  // Match single values like "Average salary is ₹ 24.5 Lakhs" or "₹28L/yr"
-  const singleRegex = /(?:₹|INR|Rs\.?)\s*(\d{1,2}(?:\.\d{1,2})?)\s*(?:L\b|Lakhs?|LPA)/gi;
-  for (const match of text.matchAll(singleRegex)) {
-    const val = parseFloat(match[1]);
-    if (val >= 2 && val <= 150) {
-      values.push(val);
-    }
-  }
-
-  return values;
+  if (!found.length) return null;
+  const { rank, ...best } = found.sort((a, b) => a.rank - b.rank)[0];
+  return best;
 }
 
-function deriveBand(values) {
-  if (values.length < 2) return null;
-  const sorted = [...values].sort((a, b) => a - b);
-  const floor = Math.round(sorted[Math.floor(sorted.length * 0.15)]);
-  const midpoint = Math.round(sorted[Math.floor(sorted.length * 0.5)]);
-  const top = Math.round(sorted[Math.floor(sorted.length * 0.85)]);
-
-  // Ensure strictly increasing band for model.js math
-  const safeMid = Math.max(midpoint, floor + 2);
-  const safeTop = Math.max(top, safeMid + 3);
-  return [floor, safeMid, safeTop];
-}
-
-async function fetchSalaryBand(role, city) {
-  const query = `"${role}" salary in ${city} India site:ambitionbox.com OR site:glassdoor.co.in`;
+async function search(apiKey, term, city) {
+  const file = new URL(`${term}-${city}`.replace(/[^a-z0-9]+/gi, '-') + '.json', CACHE);
+  try { return JSON.parse(await fs.readFile(file, 'utf8')).results; } catch { /* not cached */ }
   const params = new URLSearchParams({
-    engine: 'google',
-    q: query,
-    gl: 'in',
-    hl: 'en',
-    google_domain: 'google.co.in',
-    api_key: apiKey,
+    engine: 'google', q: `"${term}" salary in ${city} India site:ambitionbox.com OR site:glassdoor.co.in`,
+    gl: 'in', hl: 'en', google_domain: 'google.co.in', api_key: apiKey,
   });
-
-  const res = await fetch(`https://serpapi.com/search.json?${params.toString()}`);
-  if (!res.ok) {
-    throw new Error(`SerpApi HTTP ${res.status}: ${res.statusText}`);
-  }
+  const res = await fetch(`https://serpapi.com/search.json?${params}`);
   const data = await res.json();
-  if (data.error) {
-    throw new Error(`SerpApi error: ${data.error}`);
-  }
-
-  const texts = [];
-  if (data.answer_box?.snippet) texts.push(data.answer_box.snippet);
-  if (data.answer_box?.answer) texts.push(data.answer_box.answer);
-
-  const sources = [];
-  for (const r of (data.organic_results || []).slice(0, 5)) {
-    if (r.snippet) texts.push(r.snippet);
-    if (r.title) texts.push(r.title);
-    if (r.link) sources.push(r.link);
-  }
-
-  const values = texts.flatMap(extractLpaValues);
-  const band = deriveBand(values);
-
-  return {
-    band,
-    sample_count: values.length,
-    source_url: sources[0] ?? null,
-    snippet: data.organic_results?.[0]?.snippet ?? null,
-  };
+  if (!res.ok || data.error) throw new Error(data.error ?? `HTTP ${res.status}`);
+  const results = (data.organic_results ?? []).map(({ title, link, snippet }) => ({ title, link, snippet }));
+  await fs.mkdir(CACHE, { recursive: true });
+  await fs.writeFile(file, JSON.stringify({ results }));
+  return results;
 }
 
 async function main() {
-  const output = {
-    updated_at: new Date().toISOString(),
-    source: 'Public Indian salary benchmarks (AmbitionBox / Glassdoor via SerpApi)',
-    roles: {},
-  };
-
-  let calls = 0;
-  let liveCount = 0;
-  let fallbackCount = 0;
-
-  for (const [role, roleData] of Object.entries(DATA)) {
+  const apiKey = process.env.SERPAPI_API_KEY;
+  if (!apiKey) throw new Error('SERPAPI_API_KEY environment variable is required.');
+  const output = { updated_at: new Date().toISOString(), roles: {} };
+  let found = 0;
+  for (const role of model.ROLES) {
     output.roles[role] = { cities: {} };
-
-    for (const [city, existing] of Object.entries(roleData.cities)) {
-      if (calls >= MAX_CALLS) {
-        output.roles[role].cities[city] = {
-          salary: existing.salary,
-          scoreCap: existing.scoreCap,
-          status: 'skipped_limit',
-        };
-        continue;
-      }
-
-      calls++;
-      process.stdout.write(`[${calls}] Fetching ${role} — ${city}... `);
-
-      try {
-        const result = await fetchSalaryBand(role, city);
-        if (result.band) {
-          liveCount++;
-          console.log(`OK -> ${JSON.stringify(result.band)} LPA (${result.sample_count} values)`);
-          output.roles[role].cities[city] = {
-            salary: result.band,
-            scoreCap: existing.scoreCap,
-            status: 'live',
-            source_url: result.source_url,
-          };
-        } else {
-          fallbackCount++;
-          console.log(`FALLBACK -> ${JSON.stringify(existing.salary)} LPA`);
-          output.roles[role].cities[city] = {
-            salary: existing.salary,
-            scoreCap: existing.scoreCap,
-            status: 'fallback',
-            source_url: result.source_url,
-          };
-        }
-      } catch (err) {
-        fallbackCount++;
-        console.log(`ERROR (${err.message}) -> FALLBACK`);
-        output.roles[role].cities[city] = {
-          salary: existing.salary,
-          scoreCap: existing.scoreCap,
-          status: 'error_fallback',
-        };
-      }
-
-      // Small delay to stay polite on rate limits
-      await new Promise((r) => setTimeout(r, 300));
+    for (const city of model.CITIES) {
+      const match = pickAverage(await search(apiKey, TERMS[role] ?? role, city), role, city);
+      if (match) { output.roles[role].cities[city] = match; found++; }
+      console.log(`${role} — ${city}: ${match ? `${match.average} LPA` : 'no reliable data'}`);
     }
   }
-
-  await fs.mkdir(path.dirname(OUT_PATH), { recursive: true });
-  await fs.writeFile(OUT_PATH, JSON.stringify(output, null, 2), 'utf8');
-
-  console.log(`\nSaved ${OUT_PATH}`);
-  console.log(`Summary: ${liveCount} live, ${fallbackCount} fallback, ${calls} SerpApi calls used.`);
+  await fs.mkdir(new URL('.', OUT), { recursive: true });
+  await fs.writeFile(OUT, JSON.stringify(output, null, 2));
+  console.log(`\nSaved. ${found} of ${model.ROLES.length * model.CITIES.length} pairs have a reported average.`);
 }
 
-main();
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  main().catch((err) => { console.error(`Stopped, nothing written: ${err.message}`); process.exitCode = 1; });
+}
