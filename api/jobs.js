@@ -11,6 +11,24 @@ const CITY_LOCATIONS = {
   Kolkata: 'Kolkata,West Bengal,India',
 };
 
+const ROLES = [
+  'Machine Learning Engineer', 'Backend Engineer (Node.js)', 'Product Manager',
+  'Data Scientist', 'DevOps / SRE', 'Frontend Engineer (React)', 'iOS Developer',
+  'Sales Manager (B2B SaaS)', 'UI/UX Designer',
+];
+
+// Only the exact requests the website makes are allowed, so arbitrary text or
+// extra parameters cannot spend SerpApi quota.
+function isAllowedQuery(req) {
+  const params = new URL(req.url, 'http://localhost').searchParams;
+  const keys = [...params.keys()];
+  return keys.length === new Set(keys).size
+    && keys.every((k) => ['role', 'city', 'limit'].includes(k))
+    && ROLES.includes(params.get('role'))
+    && Object.hasOwn(CITY_LOCATIONS, params.get('city'))
+    && params.get('limit') === '5';
+}
+
 function readQueryParam(req, name) {
   if (req.query && typeof req.query[name] === 'string') {
     return req.query[name].trim();
@@ -47,16 +65,15 @@ module.exports = async function handler(req, res) {
     });
   }
 
-  const role = readQueryParam(req, 'role');
-  const city = readQueryParam(req, 'city');
-  const rawLimit = Number.parseInt(readQueryParam(req, 'limit'), 10);
-  const limit = Number.isFinite(rawLimit) ? Math.min(Math.max(rawLimit, 1), 10) : 5;
-
-  if (role.length < 2 || city.length < 2) {
+  if (!isAllowedQuery(req)) {
     return res.status(400).json({
-      error: 'Please select both a role and a city to view live job listings.',
+      error: 'Please select a supported role and city to view job listings.',
     });
   }
+
+  const role = readQueryParam(req, 'role');
+  const city = readQueryParam(req, 'city');
+  const limit = 5;
 
   const location = resolveSerpLocation(city);
 
@@ -105,8 +122,8 @@ module.exports = async function handler(req, res) {
       apply_link: job.apply_options?.[0]?.link ?? job.share_link ?? null,
     }));
 
-    // Cache on Vercel's CDN for 1 hour to protect SerpApi quota
-    res.setHeader('Cache-Control', 's-maxage=3600, stale-while-revalidate=86400');
+    // Cache on Vercel's CDN for 7 days to protect SerpApi quota
+    res.setHeader('Cache-Control', 's-maxage=604800, stale-while-revalidate=86400');
 
     return res.status(200).json({
       role,
