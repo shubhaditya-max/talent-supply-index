@@ -1,45 +1,27 @@
 #!/usr/bin/env node
+import fs from 'node:fs';
 import { McpServer } from '@modelcontextprotocol/server';
 import { serveStdio } from '@modelcontextprotocol/server/stdio';
 import * as z from 'zod/v4';
 import model from '../model.js';
 
-const { DATA, METADATA, calculateScore, getBenchmark } = model;
+const { ROLES, CITIES, compare } = model;
 
-const UPDATED_DATE = METADATA?.updated_at
-  ? METADATA.updated_at.slice(0, 10)
-  : 'unverified';
-
-const DISCLAIMER =
-  METADATA?.live_count > 0
-    ? `Unverified estimate from search snippets (${METADATA.source}; refreshed ${UPDATED_DATE}; ${METADATA.live_count} unverified estimates from search snippets, ${METADATA.fallback_count} illustrative fallback). The score is a planning heuristic, not a hiring probability. Candidate pool sizes and score caps are illustrative.`
-    : 'Illustrative, unverified demo data. The score is a planning heuristic, not a hiring probability. Candidate pool does not affect the score.';
-
-function getDataLabel(status) {
-  return status === 'live'
-    ? 'Unverified estimate from search snippets'
-    : 'Illustrative fallback';
+let data = null;
+try {
+  data = JSON.parse(fs.readFileSync(new URL('../data/benchmarks.json', import.meta.url), 'utf8'));
+} catch {
+  // Every pair then reports no reliable data
 }
 
-const ROLES = Object.keys(DATA);
-const CITIES = [
-  ...new Set(Object.values(DATA).flatMap((role) => Object.keys(role.cities))),
-].sort();
-
-const RoleSchema = z.enum(ROLES);
-const CitySchema = z.enum(CITIES);
-const BudgetLpaSchema = z
-  .number()
-  .finite()
-  .positive()
-  .describe('Hiring budget in INR lakhs per annum (LPA). Must be a finite number greater than 0.');
-const VerdictSchema = z.enum(['Strong', 'Moderate', 'Difficult']);
-
-function getVerdict(score) {
-  if (score >= 70) return 'Strong';
-  if (score >= 40) return 'Moderate';
-  return 'Difficult';
-}
+const NOTE = 'Average salary as reported on the linked AmbitionBox or Glassdoor page, read from a search snippet and not independently verified. Mixes all experience levels. null means no reliable data. Not a hiring probability.';
+const Row = z.object({
+  role: z.string(), city: z.string(), budget_lpa: z.number(),
+  average_lpa: z.number().nullable(), difference_percent: z.number().int().nullable(),
+  source_title: z.string().optional(), source_url: z.string().optional(),
+});
+const Role = z.enum(ROLES);
+const Budget = z.number().finite().positive().describe('Budget in INR lakhs per annum.');
 
 function makeSuccessResult(output) {
   return {
@@ -56,153 +38,27 @@ function makeErrorResult(message) {
 }
 
 function createServer() {
-  const server = new McpServer({
-    name: 'talent-supply-index',
-    version: '0.3.0',
-  });
+  const server = new McpServer({ name: 'talent-supply-index', version: '0.3.0' });
 
-  server.registerTool(
-    'list_roles_and_cities',
-    {
-      description:
-        'List all supported roles and Indian cities in the Talent Supply Index dataset along with benchmark freshness metadata.',
-      annotations: {
-        readOnlyHint: true,
-      },
-      outputSchema: z.object({
-        roles: z.array(z.string()),
-        cities: z.array(z.string()),
-        updated_at: z.string().nullable(),
-        disclaimer: z.string(),
-      }),
-    },
-    async () => {
-      return makeSuccessResult({
-        roles: ROLES,
-        cities: CITIES,
-        updated_at: METADATA?.updated_at ?? null,
-        disclaimer: DISCLAIMER,
-      });
-    }
-  );
+  server.registerTool('list_roles_and_cities', {
+    description: 'List supported roles and Indian cities.',
+    annotations: { readOnlyHint: true },
+    outputSchema: z.object({ roles: z.array(z.string()), cities: z.array(z.string()), updated_at: z.string().nullable(), note: z.string() }),
+  }, async () => makeSuccessResult({ roles: ROLES, cities: CITIES, updated_at: data?.updated_at ?? null, note: NOTE }));
 
-  server.registerTool(
-    'score_hiring_feasibility',
-    {
-      description:
-        'Calculate a Hiring Feasibility Score (0 to 100) and salary band for a role, city, and budget in INR LPA using unverified estimates from search snippets (or illustrative fallback defaults).',
-      annotations: {
-        readOnlyHint: true,
-      },
-      inputSchema: z.object({
-        role: RoleSchema.describe('Role name from the dataset.'),
-        city: CitySchema.describe('Indian city name from the dataset.'),
-        budget_lpa: BudgetLpaSchema,
-      }),
-      outputSchema: z.object({
-        role: z.string(),
-        city: z.string(),
-        budget_lpa: z.number(),
-        score: z.number().int(),
-        verdict: VerdictSchema,
-        salary_band_lpa: z.object({
-          floor: z.number(),
-          midpoint: z.number(),
-          top: z.number(),
-        }),
-        max_score_for_city: z.number().int(),
-        data_status: z.string(),
-        data_label: z.string(),
-        source_url: z.string().nullable(),
-        updated_at: z.string().nullable(),
-        disclaimer: z.string(),
-      }),
-    },
-    async ({ role, city, budget_lpa }) => {
-      try {
-        const benchmark = getBenchmark(role, city);
-        const score = calculateScore(budget_lpa, benchmark);
-        const [floor, midpoint, top] = benchmark.salary;
+  server.registerTool('compare_budget_to_average', {
+    description: 'Compare a budget with the reported average salary for a role and city.',
+    annotations: { readOnlyHint: true },
+    inputSchema: z.object({ role: Role, city: z.enum(CITIES), budget_lpa: Budget }),
+    outputSchema: Row.extend({ note: z.string() }),
+  }, async ({ role, city, budget_lpa }) => makeSuccessResult({ ...compare(data, role, city, budget_lpa), note: NOTE }));
 
-        return makeSuccessResult({
-          role,
-          city,
-          budget_lpa,
-          score,
-          verdict: getVerdict(score),
-          salary_band_lpa: { floor, midpoint, top },
-          max_score_for_city: Math.round(benchmark.scoreCap * 100),
-          data_status: benchmark.status ?? 'fallback',
-          data_label: getDataLabel(benchmark.status),
-          source_url: benchmark.source_url ?? null,
-          updated_at: METADATA?.updated_at ?? null,
-          disclaimer: DISCLAIMER,
-        });
-      } catch (err) {
-        return makeErrorResult(err instanceof Error ? err.message : String(err));
-      }
-    }
-  );
-
-  server.registerTool(
-    'compare_cities',
-    {
-      description:
-        'Compare Hiring Feasibility Scores across all supported Indian cities for a role and budget in INR LPA using unverified estimates from search snippets (or illustrative fallback defaults).',
-      annotations: {
-        readOnlyHint: true,
-      },
-      inputSchema: z.object({
-        role: RoleSchema.describe('Role name from the dataset.'),
-        budget_lpa: BudgetLpaSchema,
-      }),
-      outputSchema: z.object({
-        role: z.string(),
-        budget_lpa: z.number(),
-        updated_at: z.string().nullable(),
-        results: z.array(
-          z.object({
-            city: z.string(),
-            score: z.number().int(),
-            verdict: VerdictSchema,
-            salary_midpoint_lpa: z.number(),
-            data_status: z.string(),
-            data_label: z.string(),
-          })
-        ),
-        disclaimer: z.string(),
-      }),
-    },
-    async ({ role, budget_lpa }) => {
-      try {
-        const roleCities = Object.keys(DATA[role].cities);
-        const results = roleCities
-          .map((city) => {
-            const benchmark = getBenchmark(role, city);
-            const score = calculateScore(budget_lpa, benchmark);
-            return {
-              city,
-              score,
-              verdict: getVerdict(score),
-              salary_midpoint_lpa: benchmark.salary[1],
-              data_status: benchmark.status ?? 'fallback',
-              data_label: getDataLabel(benchmark.status),
-            };
-          })
-          .sort((a, b) => b.score - a.score || a.city.localeCompare(b.city, 'en'));
-
-        return makeSuccessResult({
-          role,
-          budget_lpa,
-          updated_at: METADATA?.updated_at ?? null,
-          results,
-          disclaimer: DISCLAIMER,
-        });
-      } catch (err) {
-        return makeErrorResult(err instanceof Error ? err.message : String(err));
-      }
-    }
-  );
+  server.registerTool('compare_cities', {
+    description: 'Compare a budget with the reported average in every supported city.',
+    annotations: { readOnlyHint: true },
+    inputSchema: z.object({ role: Role, budget_lpa: Budget }),
+    outputSchema: z.object({ results: z.array(Row), note: z.string() }),
+  }, async ({ role, budget_lpa }) => makeSuccessResult({ results: CITIES.map((city) => compare(data, role, city, budget_lpa)), note: NOTE }));
 
   server.registerTool(
     'get_live_open_jobs',
@@ -262,7 +118,7 @@ function createServer() {
         const params = new URLSearchParams({
           engine: 'google_jobs',
           q: role,
-          location: `${city}, India`,
+          location: city === 'Delhi NCR' ? 'Delhi,Delhi,India' : `${city}, India`,
           gl: 'in',
           hl: 'en',
           api_key: apiKey,
